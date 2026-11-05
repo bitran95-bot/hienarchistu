@@ -21,8 +21,8 @@ test('home renders the appropriate experience for the device', async ({ page, is
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect.poll(() => backgroundTextureRequests.some(url => url.includes('plywood-2k.webp'))).toBe(true);
-    await expect.poll(() => backgroundTextureRequests.some(url => url.includes('sunlit-wall-highres.jpg'))).toBe(true);
+    await expect.poll(() => backgroundTextureRequests.some(url => url.includes('plywood-1k.webp'))).toBe(true);
+    await expect.poll(() => backgroundTextureRequests.some(url => url.includes('sunlit-wall-2752.webp'))).toBe(true);
     await page.getByRole('link', { name: 'Projects', exact: true }).click();
     await expect(page).toHaveURL(/\/projects$/);
   }

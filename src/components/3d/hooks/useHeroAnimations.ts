@@ -52,9 +52,13 @@ export function useHeroAnimations() {
       const currentLeft = THREE.MathUtils.lerp(startLeft, endLeft, easeT);
       const scale = THREE.MathUtils.lerp(1, isMobile ? 0.3 : 0.15, easeT);
       
-      logo.style.top = `${currentTop}px`;
-      logo.style.left = `${currentLeft}px`;
-      logo.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      // Move with transform only: changing top/left forces layout of the large logo every frame.
+      if (logo.style.top !== '0px') {
+        logo.style.top = '0px';
+        logo.style.left = '0px';
+        logo.style.willChange = 'transform';
+      }
+      logo.style.transform = `translate3d(${currentLeft}px, ${currentTop}px, 0) translate(-50%, -50%) scale(${scale})`;
     }
 
     // --- Fade out Hero Description ---

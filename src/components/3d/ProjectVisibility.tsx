@@ -1,22 +1,33 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
-import { ProjectSpotlight } from './ProjectSpotlight';
+import { Frustum, Matrix4, Sphere, Vector3, type Group } from 'three';
 
-/** Prefetch just outside the camera, with a margin to avoid flicker at the edge. */
-export function ProjectVisibility({ position, night, children }: { position: [number, number, number]; night: boolean; children: ReactNode }) {
+/**
+ * Mount a project once it comes near the camera, then keep it mounted.
+ *
+ * Unmounting on exit made every return trip re-clone the model, re-upload its
+ * cover texture and rebuild edge geometry, which showed up as stutter while
+ * scrolling back and forth. After the first visit only `visible` is toggled.
+ */
+export function ProjectVisibility({ position, children }: { position: [number, number, number]; children: ReactNode }) {
   const camera = useThree(state => state.camera);
   const bounds = useMemo(() => new Sphere(new Vector3(position[0], position[1] - 3.9, position[2] - 1), 7), [position]);
   const exitBounds = useMemo(() => new Sphere(bounds.center, 9), [bounds]);
   const frustum = useMemo(() => new Frustum(), []);
   const matrix = useMemo(() => new Matrix4(), []);
-  const [visible, setVisible] = useState(() => {
+  const group = useRef<Group>(null);
+  const [mounted, setMounted] = useState(() => {
     camera.updateMatrixWorld();
     return frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(bounds);
   });
+  const visible = useRef<boolean | null>(null);
   useFrame(() => {
-    const next = frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(visible ? exitBounds : bounds);
-    if (next !== visible) setVisible(next);
+    const was = visible.current ?? mounted;
+    const next = frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(was ? exitBounds : bounds);
+    if (next === was) return;
+    visible.current = next;
+    if (group.current) group.current.visible = next;
+    if (next && !mounted) setMounted(true);
   });
-  return visible ? <>{night && <ProjectSpotlight position={position} />}{children}</> : null;
+  return mounted ? <group ref={group}>{children}</group> : null;
 }

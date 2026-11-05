@@ -28,8 +28,8 @@ export function InteractiveProject({ children, position, index }: InteractivePro
     startY: 0,
     hasDragged: false
   });
-  const [dragRotY, setDragRotY] = useState(0);
-  const [dragRotX, setDragRotX] = useState(0);
+  // Refs, not state: drag updates every pointer move and must not re-render the model.
+  const dragRot = useRef({ x: 0, y: 0 });
 
   const scroll = useScroll();
   const lastScroll = useRef(scroll ? scroll.offset : 0);
@@ -56,8 +56,8 @@ export function InteractiveProject({ children, position, index }: InteractivePro
 
     if (dragState.current.isDragging) {
       // Khi đang drag, quay sát với tay (tăng lerp từ 0.2 lên 0.8 để xóa độ trễ)
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, dragRotY, 0.8);
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, dragRotX, 0.8);
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, dragRot.current.y, 0.8);
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, dragRot.current.x, 0.8);
     } else if (hovered && !reducedMotion) {
       // Khi hover (không drag), tự động lắc lư nhẹ
       group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, Math.sin(state.clock.elapsedTime * 1.5) * 0.05, 0.1);
@@ -120,12 +120,12 @@ export function InteractiveProject({ children, position, index }: InteractivePro
                  // Ngang: mở rộng giới hạn lên 60 độ (Math.PI / 3), tốc độ xoay x2 để khớp với ngón tay
                  let newRotY = deltaX * 0.01;
                  newRotY = THREE.MathUtils.clamp(newRotY, -Math.PI / 3, Math.PI / 3);
-                 setDragRotY(newRotY);
+                 dragRot.current.y = newRotY;
 
                  // Dọc: mở rộng góc ngửa
                  let newRotX = deltaY * 0.01;
                  newRotX = THREE.MathUtils.clamp(newRotX, -Math.PI / 6, Math.PI / 4);
-                 setDragRotX(newRotX);
+                 dragRot.current.x = newRotX;
               }
            }
         }}
@@ -136,15 +136,15 @@ export function InteractiveProject({ children, position, index }: InteractivePro
              (e.target as Element).releasePointerCapture(e.pointerId);
            }
            dragState.current.isDragging = false;
-           setDragRotY(0);
-           setDragRotX(0);
+           dragRot.current.x = 0;
+           dragRot.current.y = 0;
            document.body.style.cursor = hovered ? 'pointer' : 'auto';
         }}
         onPointerCancel={() => {
            if (isMobile) return;
            dragState.current.isDragging = false;
-           setDragRotY(0);
-           setDragRotX(0);
+           dragRot.current.x = 0;
+           dragRot.current.y = 0;
            document.body.style.cursor = hovered ? 'pointer' : 'auto';
         }}
         onPointerOver={(e) => { 

@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useCallback, memo } from 'react';
 import { useEscapeKey } from '../hooks';
 import { useStore } from '../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ContactModal } from './ui/ContactModal';
 import { AboutSection } from './3d/AboutSection';
@@ -10,7 +11,7 @@ import { useTranslation } from '../i18n';
 import { Link, useNavigate } from 'react-router-dom';
 
 export const Overlay = memo(function Overlay() {
-  const { isDarkMode, settings } = useStore();
+  const { isDarkMode, settings } = useStore(useShallow(state => ({ isDarkMode: state.isDarkMode, settings: state.settings })));
   const [contactOpen, setContactOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAboutActive, setIsAboutActive] = useState(false);

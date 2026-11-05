@@ -12,6 +12,8 @@ import { DecorativeLamp } from './3d/DecorativeLamp';
 import { CursorLight } from './3d/CursorLight';
 import { InteractiveProject } from './3d/InteractiveProject';
 import { ProjectVisibility } from './3d/ProjectVisibility';
+import { ProjectSpotlights } from './3d/ProjectSpotlight';
+import { useShallow } from 'zustand/react/shallow';
 import { useReducedMotion } from 'framer-motion';
 
 import { Bookshelf } from './3d/Bookshelf';
@@ -29,7 +31,14 @@ const ABOUT_SCROLL_TARGET = 0.66;
 function SceneContents() {
   const reducedMotion = useReducedMotion();
   const { gl } = useThree();
-  const { modalOpen, activeProject, projects, isDataLoaded, isDarkMode, toggleDarkMode } = useStore();
+  const { modalOpen, activeProject, projects, isDataLoaded, isDarkMode, toggleDarkMode } = useStore(useShallow(state => ({
+    modalOpen: state.modalOpen,
+    activeProject: state.activeProject,
+    projects: state.projects,
+    isDataLoaded: state.isDataLoaded,
+    isDarkMode: state.isDarkMode,
+    toggleDarkMode: state.toggleDarkMode,
+  })));
   const scroll = useScroll();
   const { hash } = useLocation();
   const [perfQuality, setPerfQuality] = useState<'high' | 'low'>('high');
@@ -51,6 +60,11 @@ function SceneContents() {
     
     return { map, path };
   }, [gridLayout, projects]);
+
+  const projectPositions = useMemo(
+    () => gridLayout.map((p): [number, number, number] => [p.computedX, -p.computedRow * 4, 0]),
+    [gridLayout],
+  );
 
   useEffect(() => {
     const handleScrollHome = () => {
@@ -110,7 +124,7 @@ function SceneContents() {
       />
       {/* Giữ cùng HDRI khi đổi ngày/đêm để cảnh không bị Suspense ngắt render. */}
       <Suspense fallback={null}>
-         <Environment preset="city" environmentIntensity={isDarkMode ? 0.03 : 0.8} />
+         <Environment files="/hdri/potsdamer_platz_512.hdr" environmentIntensity={isDarkMode ? 0.03 : 0.8} />
       </Suspense>
 
       <ambientLight intensity={isDarkMode ? 0.05 : 0.4} color={isDarkMode ? "#222244" : "#ffffff"} />
@@ -177,10 +191,10 @@ function SceneContents() {
                const originalIndex = projects.findIndex((p) => p._id === project._id);
                const activeIdx = originalIndex !== -1 ? originalIndex : index;
                return (
-                 <ProjectVisibility key={project._id || index} position={[project.computedX, -project.computedRow * 4, 0]} night={isDarkMode}>
+                 <ProjectVisibility key={project._id || index} position={projectPositions[index]}>
                  <InteractiveProject 
                     index={activeIdx} 
-                    position={[project.computedX, -project.computedRow * 4, 0]} 
+                    position={projectPositions[index]} 
                  >
                     <ErrorBoundary fallback={<ModelUnavailable project={project} />}>
                       <Suspense fallback={<LoadingSpinner project={project} />}>
@@ -196,11 +210,13 @@ function SceneContents() {
                );
             })
          )}
+
+         {isDarkMode && <ProjectSpotlights positions={projectPositions} />}
       </group>
 
       {/* --- HIỆU ỨNG HẬU KỲ (POST-PROCESSING) (Tắt khi perf low) --- */}
       {perfQuality === 'high' && (
-        <EffectComposer>
+        <EffectComposer multisampling={4}>
            <Bloom 
               luminanceThreshold={isDarkMode ? 0.2 : 0.8} 
               luminanceSmoothing={0.9} 
