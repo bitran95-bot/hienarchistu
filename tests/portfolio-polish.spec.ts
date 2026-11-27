@@ -77,9 +77,12 @@ test('Services details open immediately under the selected mobile step', async (
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   const panel = page.getByRole('region', { name: /02 Concept Design/ });
   await expect(panel).toBeVisible();
-  const triggerBox = (await trigger.boundingBox())!;
-  const panelBox = (await panel.boundingBox())!;
-  expect(Math.abs(panelBox.y - triggerBox.y - triggerBox.height)).toBeLessThan(3);
+  // The click smooth-scrolls the trigger into view, so two separate boundingBox()
+  // calls can straddle a scroll frame. Read both rects in the same frame and poll.
+  await expect.poll(() => trigger.evaluate(el => {
+    const panelEl = document.getElementById(el.getAttribute('aria-controls')!)!;
+    return Math.abs(panelEl.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+  })).toBeLessThan(3);
 });
 
 test('reduced motion leaves project titles visible and complete', async ({ page }) => {
