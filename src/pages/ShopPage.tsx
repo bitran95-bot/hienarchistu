@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { withTimeout } from '../utils/request';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { OG_IMAGE_URL, pageUrl } from '../config/site';
+import { OG_IMAGE_URL, PAID_CHECKOUT_ENABLED, pageUrl } from '../config/site';
 import { Link } from 'react-router-dom';
 import { productsQuery } from '../../lib/contentQueries';
 import { fetchPublicContent } from '../utils/publicContent';
@@ -96,13 +96,19 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
               </div>
             )}
           </div>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
-          >
-            {product.price === 0 ? t.shop.download : t.shop.buy}
-          </motion.div>
+          {product.price === 0 || PAID_CHECKOUT_ENABLED ? (
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
+            >
+              {product.price === 0 ? t.shop.download : t.shop.buy}
+            </motion.div>
+          ) : (
+            <span className="bg-stone-200 text-stone-500 px-4 py-2 rounded-xl text-sm font-semibold">
+              {t.shop.comingSoon}
+            </span>
+          )}
         </div>
       </div>
     </motion.div>
@@ -201,7 +207,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
                 >
                   {t.shop.downloadFree}
                 </a>
-              ) : product.price > 0 ? (
+              ) : product.price > 0 && PAID_CHECKOUT_ENABLED ? (
                 <button
                   onClick={async () => {
                     try {
