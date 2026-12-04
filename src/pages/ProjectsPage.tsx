@@ -176,7 +176,7 @@ export default function ProjectsPage() {
         <div className={`mx-auto grid max-w-[1600px] grid-cols-1 pt-10 pb-24 md:pt-14 lg:grid-cols-12 lg:gap-x-8 lg:pt-10 ${showcase ? 'lg:h-full lg:grid-rows-[auto_minmax(0,1fr)] lg:pb-8' : ''}`}>
           {/* Tiêu đề lớn + số dự án */}
           <div className="flex items-start gap-2 md:gap-3 lg:col-span-7">
-            <RevealHeading as="h1" className="text-[64px] leading-[0.9] text-ink sm:text-[88px] lg:text-[clamp(96px,9vw,152px)]">
+            <RevealHeading as="h1" className="text-[64px] font-bold leading-[0.9] text-ink sm:text-[96px] lg:text-[clamp(104px,11.3vw,163px)]">
               {t.nav.projects}
             </RevealHeading>
             {isDataLoaded && projects.length > 0 && (
@@ -187,12 +187,9 @@ export default function ProjectsPage() {
           </div>
 
           {/* Câu giới thiệu + mô tả dự án đang trỏ chuột (góc trên bên phải) */}
-          <div className="mt-6 lg:col-span-4 lg:col-start-9 lg:mt-3">
-            <p className="text-[17px] leading-[1.45] text-ink/85 md:text-[19px]">
-              {t.projectsPage.subtitle}
-            </p>
+          <div className="lg:col-span-3 lg:col-start-10 lg:mt-3">
             {showcase && (
-              <div className="relative mt-6 hidden min-h-[11rem] border-t border-line pt-5 lg:block" aria-live="polite">
+              <div className="relative hidden min-h-[11rem] border-t border-line pt-5 lg:block" aria-live="polite">
                 <AnimatePresence mode="wait">
                   {activeProject && (
                     <motion.div
@@ -205,7 +202,7 @@ export default function ProjectsPage() {
                       <span className="label-caps block text-[11px] text-accent-700 tabular-nums">
                         {String(projects.indexOf(activeProject) + 1).padStart(2, '0')}
                       </span>
-                      <p className="mt-1.5 font-heading text-[26px] font-semibold uppercase leading-[1.05] tracking-[0.02em] text-ink">{activeProject.name}</p>
+                      <p className="mt-1.5 font-heading text-[39px] font-semibold uppercase leading-[1.05] tracking-[0.02em] text-ink">{activeProject.name}</p>
                       {activeProject.generalInfo && (
                         <p className="mt-2 text-[15px] leading-[1.55] text-ink/80 line-clamp-4">{activeProject.generalInfo}</p>
                       )}
@@ -224,7 +221,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Góc dưới bên trái: vị trí đang xem + chuyển Lưới/Danh sách */}
-          <div className="mt-8 flex items-center justify-between gap-4 lg:col-span-2 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end">
+          <div className="mt-8 flex items-center justify-between gap-4 lg:col-span-4 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end">
             {showcase && rowCount > 1 && (
               <span className="label-caps hidden text-[12px] tabular-nums text-ink/60 lg:block">
                 {String(currentRow * 3 + 1).padStart(2, '0')}–{String(Math.min(currentRow * 3 + 3, projects.length)).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
@@ -257,7 +254,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Khung trưng bày: luôn 3 dự án, chỉ nội dung bên trong trượt */}
-          <section className="mt-8 min-h-0 lg:col-span-9 lg:col-start-3 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
+          <section className="mt-8 min-h-0 lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
           {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
             <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {[1,2,3].map(i => (
@@ -282,7 +279,7 @@ export default function ProjectsPage() {
                   initial={reduceMotion ? false : 'hidden'}
                   whileInView="show"
                   viewport={{ root: isDesktop ? scrollerRef : undefined, amount: isDesktop ? 0.55 : 0.15, once: !isDesktop }}
-                  className="mb-14 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:mb-0 lg:h-full lg:snap-start lg:grid-cols-3 lg:gap-x-8 lg:pt-3 lg:pb-3"
+                  className="mb-14 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:mb-0 lg:h-full lg:snap-start lg:grid-cols-3 lg:gap-x-[11px] lg:pt-3 lg:pb-3"
                 >
                   {row.map((project, col) => (
                     <ProjectTile

@@ -21,7 +21,7 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
   noImageLabel: string;
 }) {
   const reduced = useReducedMotion();
-  const delay = (index % 3) * 0.14;
+  const delay = (index % 3) * 0.28;
   const number = String(index + 1).padStart(2, '0');
   const imgProps = getResponsiveImageProps({
     source: project.image, aspectRatio: 4 / 5, baseWidth: 800,
@@ -30,16 +30,16 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
     alt: project.name, loading: index < 3 ? 'eager' : 'lazy',
   });
   const tile = reduced ? undefined : {
-    hidden: { opacity: 0, y: 140 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.95, delay, ease: EASE } },
+    hidden: { opacity: 0, y: 300 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.75, delay, ease: EASE } },
   };
   const curtain = reduced ? undefined : {
     hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
-    show: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.1, delay: delay + 0.15, ease: [0.7, 0, 0.2, 1] as const } },
+    show: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.86, delay: delay + 0.15, ease: [0.7, 0, 0.2, 1] as const } },
   };
   const zoom = reduced ? undefined : {
     hidden: { scale: 1.25 },
-    show: { scale: 1, transition: { duration: 1.5, delay: delay + 0.15, ease: EASE } },
+    show: { scale: 1, transition: { duration: 1.2, delay: delay + 0.15, ease: EASE } },
   };
 
   return (
@@ -62,7 +62,7 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
       {/* Số thứ tự + tên phía trên ảnh */}
       <div className="mb-4 flex min-h-[3.25rem] flex-col gap-1.5">
         <span className={`text-[11px] font-medium tabular-nums tracking-[0.08em] transition-colors ${active ? 'text-accent-700' : 'text-ink/55'}`}>{number}</span>
-        <h3 className={`text-[17px] leading-[1.15] tracking-[0.03em] transition-colors line-clamp-2 ${active ? 'text-accent-700' : 'text-ink'}`}>{project.name}</h3>
+        <h3 className={`text-[15px] lg:text-[12px] leading-[1.2] tracking-[0.03em] transition-colors line-clamp-2 ${active ? 'text-accent-700' : 'text-ink'}`}>{project.name}</h3>
       </div>
 
       <div className="blueprint project-frame aspect-[4/5] bg-surface lg:aspect-auto lg:min-h-0 lg:flex-1">
