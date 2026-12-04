@@ -130,6 +130,10 @@ const en: Translations = {
     ctaDesc: 'Let us start writing your unique architectural story together.',
     ctaButton: 'Contact Us Now',
     exploreProjects: 'Explore Realized Projects',
+    scrollHint: 'Scroll or hover each layer to explore the phases',
+    swipeHint: 'Swipe left or right to explore the phases',
+    prevStep: 'Previous phase',
+    nextStep: 'Next phase',
     steps: [
       {
         id: '01',

@@ -40,6 +40,10 @@ export interface Translations {
     ctaDesc: string;
     ctaButton: string;
     exploreProjects: string;
+    scrollHint: string;
+    swipeHint: string;
+    prevStep: string;
+    nextStep: string;
     steps: Array<{
       id: string;
       title: string;
@@ -189,6 +193,10 @@ const vi: Translations = {
     ctaDesc: 'Hãy cùng chúng tôi bắt đầu câu chuyện kiến trúc cho riêng bạn.',
     ctaButton: 'Liên hệ tư vấn ngay',
     exploreProjects: 'Khám phá dự án thực tế',
+    scrollHint: 'Cuộn hoặc rê chuột lên từng lớp để xem từng giai đoạn',
+    swipeHint: 'Vuốt sang trái / phải để xem từng giai đoạn',
+    prevStep: 'Giai đoạn trước',
+    nextStep: 'Giai đoạn sau',
     steps: [
       {
         id: '01',

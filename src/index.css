@@ -177,3 +177,55 @@ body.dark-mode #about-section p {
 }
 
 .mobile-sun-wall { background-image: linear-gradient(rgba(242,242,243,.42),rgba(242,242,243,.6)), image-set(url('/textures/sunlit-wall-960.webp') 1x, url('/textures/sunlit-wall-1440.webp') 2x); }
+
+/* Trang Dịch vụ: ngăn xếp lớp isometric (ProcessStack) */
+.process-layer {
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.process-layer polygon,
+.process-layer__icon,
+.process-layer__leader,
+.process-layer__dot,
+.process-layer text {
+  transition: fill .35s ease, stroke .35s ease, opacity .35s ease;
+}
+.process-layer polygon,
+.process-layer__icon *,
+.process-layer__leader { vector-effect: non-scaling-stroke; stroke-width: 1.2; }
+.process-layer__icon * { stroke-width: 1.6; }
+.process-layer__top { fill: #f2f2f3; stroke: rgb(29 31 32 / 0.3); }
+.process-layer__side-l { fill: #e4e4e6; stroke: rgb(29 31 32 / 0.22); }
+.process-layer__side-r { fill: #d7d7da; stroke: rgb(29 31 32 / 0.22); }
+.process-layer__icon { stroke: rgb(29 31 32 / 0.32); }
+.process-layer__num { font: 600 26px 'Barlow Condensed', Barlow, sans-serif; letter-spacing: .04em; fill: rgb(29 31 32 / 0.28); }
+.process-layer__leader { stroke: rgb(29 31 32 / 0.2); stroke-dasharray: 3 4; }
+.process-layer__dot { fill: rgb(29 31 32 / 0.25); }
+.process-layer__kicker { font: 600 12px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: rgb(29 31 32 / 0.4); }
+.process-layer__duration { font: 600 22px 'Barlow Condensed', Barlow, sans-serif; letter-spacing: .02em; text-transform: uppercase; fill: rgb(29 31 32 / 0.42); }
+
+.process-layer--done .process-layer__top { stroke: rgb(29 31 32 / 0.62); }
+.process-layer--done .process-layer__side-l,
+.process-layer--done .process-layer__side-r { stroke: rgb(29 31 32 / 0.45); }
+.process-layer--done .process-layer__icon { stroke: rgb(29 31 32 / 0.7); }
+.process-layer--done .process-layer__duration { fill: rgb(29 31 32 / 0.7); }
+
+.process-layer--active .process-layer__top { fill: #5980a6; stroke: #416180; }
+.process-layer--active .process-layer__side-l { fill: #416180; stroke: #34506b; }
+.process-layer--active .process-layer__side-r { fill: #34506b; stroke: #2a4157; }
+.process-layer--active .process-layer__icon { stroke: #f2f2f3; }
+.process-layer--active .process-layer__num { fill: rgb(242 242 243 / 0.85); }
+.process-layer--active .process-layer__leader { stroke: #5980a6; stroke-dasharray: none; }
+.process-layer--active .process-layer__dot { fill: #5980a6; }
+.process-layer--active .process-layer__kicker { fill: #416180; }
+.process-layer--active .process-layer__duration { fill: #1d1f20; }
+
+.process-layer:focus-visible .process-layer__top { stroke: #1d1f20; stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .process-layer,
+  .process-layer polygon,
+  .process-layer__icon,
+  .process-layer text { transition: none; }
+}
+.process-stack--compact .process-layer:not(.process-layer--active) .process-layer__icon,
+.process-stack--compact .process-layer:not(.process-layer--active) .process-layer__num { opacity: 0; }
