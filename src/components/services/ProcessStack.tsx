@@ -9,6 +9,8 @@ export type StackStep = { id: string; title: string; duration: string };
 
 import { CX, HH, HW, LAYOUT, SIZE, THICK, type Variant } from './stackGeometry';
 
+const ICON_SCALE = 4; // icon 24×24 phóng to trên mặt tấm
+
 // Icon nét mảnh trong ô 24×24, sẽ được "đặt nằm" lên mặt lớp bằng phép chiếu isometric.
 const ICONS: Record<string, React.ReactNode> = {
   '01': ( // Khảo sát: kính lúp trên khu đất
@@ -106,13 +108,6 @@ export function ProcessStack({ steps, active, variant, stepLabel, className, lab
   return (
     <svg viewBox={viewBox} className={`process-stack--${variant} ${className ?? ''}`} role="group" aria-label={stepLabel}
       onMouseLeave={() => onPreview?.(null)}>
-      <defs>
-        <radialGradient id={`stack-shadow-${variant}`}>
-          <stop offset="0" stopColor="#1d1f20" stopOpacity=".2" />
-          <stop offset="1" stopColor="#1d1f20" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx={CX} cy={bottomY + 22} rx={HW * 1.05} ry={26} fill={`url(#stack-shadow-${variant})`} />
 
       {order.map(i => {
         const step = steps[i];
@@ -154,7 +149,7 @@ export function ProcessStack({ steps, active, variant, stepLabel, className, lab
             <polygon points={pts(bottom, right, down(right), down(bottom))} className="process-layer__side-r" />
             <polygon points={pts(top, right, bottom, left)} className="process-layer__top" />
             {/* Icon nằm phẳng trên nửa trước của lớp */}
-            <g transform={`translate(${CX} ${cy}) matrix(0.866 0.5 -0.866 0.5 0 0) translate(${SIZE / 4 - 28} ${SIZE / 4 - 28}) scale(2.35)`}
+            <g transform={`translate(${CX} ${cy}) matrix(0.866 0.5 -0.866 0.5 0 0) translate(${SIZE / 4 - 12 * ICON_SCALE} ${SIZE / 4 - 12 * ICON_SCALE}) scale(${ICON_SCALE})`}
               className="process-layer__icon" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {ICONS[step.id] ?? ICONS['04']}
             </g>

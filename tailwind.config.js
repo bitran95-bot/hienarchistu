@@ -44,6 +44,8 @@ export default {
         ink: '#1d1f20',
         line: 'rgb(29 31 32 / 0.16)',
         accent: { DEFAULT: '#5980a6', ...steel },
+        // Màu sáng riêng cho quy trình lớp chồng trang Dịch vụ (Bảo chọn trên bảng chỉnh giao diện)
+        process: { DEFAULT: '#c83232', 700: '#962525', 800: '#7c1f1f' },
         stone: neutral,
         amber: steel,
       },

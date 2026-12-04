@@ -73,7 +73,7 @@ export default function ServicesPage() {
   const renderDetails = (step: typeof steps[number], panelId: string) => (
     <motion.div key={step.id} id={panelId} initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : .35 }}>
-      <p className="label-caps mb-3 text-accent-700">{t.servicesPage.step} {step.id} / {String(steps.length).padStart(2, '0')}</p>
+      <p className="label-caps mb-3 text-process-700">{t.servicesPage.step} {step.id} / {String(steps.length).padStart(2, '0')}</p>
       <h2 className="mb-4 text-[28px] font-serif font-bold leading-[1.05] md:text-[40px]">{step.title}</h2>
       <p className="mb-6 text-base leading-relaxed text-stone-600">{step.summary}</p>
       <p className="mb-6 inline-flex items-baseline gap-2 border-y border-line py-2 text-sm text-stone-600">
@@ -81,12 +81,12 @@ export default function ServicesPage() {
       </p>
       <div className="grid gap-5">
         {step.details.map(detail => <div key={detail.label}>
-          <h3 className="label-caps font-body mb-1.5 text-accent-700">{detail.label}</h3>
+          <h3 className="label-caps font-body mb-1.5 text-process-700">{detail.label}</h3>
           <p className="text-[15px] leading-relaxed text-stone-700">{detail.text}</p>
         </div>)}
       </div>
       <div className="mt-6 border-t border-stone-200 pt-5">
-        <h3 className="label-caps font-body mb-1.5 text-accent-700">{t.servicesPage.deliverable}</h3>
+        <h3 className="label-caps font-body mb-1.5 text-process-700">{t.servicesPage.deliverable}</h3>
         <p className="font-medium leading-relaxed">{step.deliverable}</p>
       </div>
     </motion.div>
@@ -95,7 +95,7 @@ export default function ServicesPage() {
   const progressBar = (active: number) => (
     <div className="mb-8 flex gap-1.5" aria-hidden="true">
       {steps.map((step, i) => <span key={step.id}
-        className={`h-[3px] flex-1 transition-colors duration-300 motion-reduce:transition-none ${i < active ? 'bg-ink/60' : i === active ? 'bg-accent' : 'bg-ink/10'}`} />)}
+        className={`h-[3px] flex-1 transition-colors duration-300 motion-reduce:transition-none ${i < active ? 'bg-ink/60' : i === active ? 'bg-process' : 'bg-ink/10'}`} />)}
     </div>
   );
 
@@ -124,7 +124,7 @@ export default function ServicesPage() {
         <div className="sticky top-0 flex h-screen flex-col pt-[81px]">
           <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-12">
             <header className="border-b border-stone-200/60 pb-5 pt-6">
-              <span className="label-caps mb-2 block text-accent-700">{t.servicesPage.step} 01 — 06</span>
+              <span className="label-caps mb-2 block text-process-700">{t.servicesPage.step} 01 — 06</span>
               <RevealHeading as="h1" className="mb-2 text-[44px] leading-[1.04] text-ink xl:text-[52px]">
                 {t.servicesPage.title}
               </RevealHeading>
@@ -145,13 +145,13 @@ export default function ServicesPage() {
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.div key={steps[desktopIndex].id} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : .25 }}>
-                        <p className="label-caps text-accent-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
+                        <p className="label-caps text-process-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
                         <p className="ml-auto max-w-[11ch] font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
                       </motion.div>
                     </AnimatePresence>
                   </div>
-                  <span className="ml-4 h-px w-10 bg-accent" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  <span className="ml-4 h-px w-24 border-t border-dashed border-process" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-process" />
                 </div>
               </div>
               <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
@@ -177,7 +177,7 @@ export default function ServicesPage() {
           transition={{ duration: 0.6 }}
           className="pb-8 border-b border-stone-200/60"
         >
-          <span className="label-caps text-accent-700 block mb-3">
+          <span className="label-caps text-process-700 block mb-3">
             {t.servicesPage.step} 01 — 06
           </span>
           <RevealHeading as="h1" className="text-[34px] sm:text-[44px] md:text-[64px] text-ink mb-4 leading-[1.04]">
@@ -219,7 +219,7 @@ export default function ServicesPage() {
               {steps.map((step, i) => <button key={step.id} type="button" role="tab" id={`mobile-step-tab-${step.id}`}
                 aria-selected={mobileIndex === i} aria-controls="mobile-step-panel" aria-label={`${step.id} ${step.title}`}
                 onClick={() => goMobile(i)}
-                className={`h-11 border font-heading text-base font-semibold tabular-nums transition-colors motion-reduce:transition-none ${mobileIndex === i ? 'border-accent bg-accent text-paper' : i < mobileIndex ? 'border-ink/40 text-ink' : 'border-line text-stone-400'}`}>
+                className={`h-11 border font-heading text-base font-semibold tabular-nums transition-colors motion-reduce:transition-none ${mobileIndex === i ? 'border-process bg-process text-paper' : i < mobileIndex ? 'border-ink/40 text-ink' : 'border-line text-stone-400'}`}>
                 {step.id}
               </button>)}
             </div>
