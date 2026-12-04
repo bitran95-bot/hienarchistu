@@ -8,7 +8,7 @@ import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
 import { ContactModal } from '../components/ui/ContactModal';
 import { ProcessStack } from '../components/services/ProcessStack';
-import { stackMetrics } from '../components/services/stackGeometry';
+import { CX, HW, stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 
 export default function ServicesPage() {
@@ -184,11 +184,28 @@ export default function ServicesPage() {
         {/* Desktop: cuộn để các lớp lần lượt sáng lên, rê chuột để xem nhanh */}
         <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
           <div className="sticky top-[81px] grid h-[calc(100vh-81px)] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12">
-            <div ref={stageRef} className="process-stage relative h-full overflow-hidden">
-              <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
-                <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
-                  className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
-              </motion.div>
+            <div ref={stageRef} className="relative h-full">
+              {/* Chỉ các tấm trượt theo cuộn; nhãn thời gian đứng yên ở giữa, chỉ vào tấm đang xem */}
+              <div className="process-stage absolute inset-0 overflow-hidden">
+                <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
+                  <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step} labels={false}
+                    className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+                </motion.div>
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 flex -translate-y-1/2 items-center"
+                style={{ width: (CX - HW - 4) * stackScale }}>
+                <div className="flex-1 text-right">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={steps[desktopIndex].id} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : .25 }}>
+                      <p className="label-caps text-accent-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
+                      <p className="ml-auto max-w-[11ch] font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+                <span className="ml-4 h-px w-10 bg-accent" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              </div>
             </div>
             <div className="blueprint bg-paper p-8 xl:p-10">
               <BlueprintCorners />

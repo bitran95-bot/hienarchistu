@@ -67,13 +67,15 @@ type Props = {
   variant: Variant;
   stepLabel: string;
   className?: string;
+  /** Vẽ nhãn thời gian bên trái mỗi lớp (chỉ bản 'full'). */
+  labels?: boolean;
   /** Rê chuột / focus vào một lớp (null khi rời đi). */
   onPreview?: (index: number | null) => void;
   /** Bấm hoặc Enter trên một lớp. */
   onSelect: (index: number) => void;
 };
 
-export function ProcessStack({ steps, active, variant, stepLabel, className, onPreview, onSelect }: Props) {
+export function ProcessStack({ steps, active, variant, stepLabel, className, labels = true, onPreview, onSelect }: Props) {
   const { gap, lift } = LAYOUT[variant];
   const n = steps.length;
   const cy0 = HH + lift + 12;
@@ -136,7 +138,7 @@ export function ProcessStack({ steps, active, variant, stepLabel, className, onP
             onClick={() => onSelect(i)}
             onKeyDown={event => onKeyDown(event, i)}>
             {/* Nhãn thời gian + đường dẫn tới góc trái của lớp */}
-            {variant === 'full' && (
+            {variant === 'full' && labels && (
               <g className="process-layer__label" aria-hidden="true">
                 <line x1={242} y1={cy} x2={CX - HW - 8} y2={cy} className="process-layer__leader" />
                 <circle cx={CX - HW - 4} cy={cy} r={3} className="process-layer__dot" />
