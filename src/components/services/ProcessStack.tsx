@@ -46,12 +46,6 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-/** Toạ độ y (đơn vị viewBox) của tâm lớp thứ `index` — cho phép số lẻ để cuộn mượt giữa hai lớp. */
-export function layerCenterY(variant: Variant, index: number): number {
-  const { gap, lift } = LAYOUT[variant];
-  return HH + lift + 12 + index * gap;
-}
-
 const pts = (...p: Array<[number, number]>) => p.map(([x, y]) => `${x},${y}`).join(' ');
 
 /** Ngắt dòng nhãn thời gian dài thành 2 dòng ở khoảng trắng gần giữa. */
@@ -82,7 +76,7 @@ type Props = {
 export function ProcessStack({ steps, active, variant, stepLabel, className, onPreview, onSelect }: Props) {
   const { gap, lift } = LAYOUT[variant];
   const n = steps.length;
-  const cy0 = layerCenterY(variant, 0);
+  const cy0 = HH + lift + 12;
   const bottomY = cy0 + (n - 1) * gap + HH + THICK;
   const height = bottomY + 44;
   const viewBox = variant === 'full'
