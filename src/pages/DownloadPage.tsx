@@ -60,7 +60,7 @@ export default function DownloadPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="min-h-screen bg-[#fdfbf7] flex flex-col">
+      <div className="min-h-screen bg-paper flex flex-col">
         <SubpageNavigation />
 
         {/* CONTENT */}
@@ -91,7 +91,7 @@ export default function DownloadPage() {
                   <span className="text-4xl">✅</span>
                 </div>
                 <div>
-                  <h2 className="text-3xl font-heading font-bold text-[#2a2a2a] mb-2">
+                  <h2 className="text-3xl font-heading font-bold text-ink mb-2">
                     {isVi ? 'Thanh toán thành công!' : 'Payment successful!'}
                   </h2>
                   {productName && (

@@ -10,8 +10,8 @@ export function AboutSection() {
 
   return (
     <div id="about-section" className="absolute w-full flex flex-col items-center justify-center text-center px-4 md:px-8" style={{ top: '72vh', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-      <div className="max-w-4xl bg-[#fdfbf7]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none p-6 md:p-0 rounded-2xl shadow-[0_0_40px_rgba(253,251,247,0.8)] md:shadow-none border border-white/50 md:border-transparent">
-        <p id="about-text-1" className="about-copy text-xl md:text-[32px] font-medium italic font-serif text-[#333333] mb-4 md:mb-6 leading-relaxed drop-shadow-sm md:drop-shadow-none" style={{ opacity: 0 }}>
+      <div className="max-w-4xl bg-paper/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-none p-6 md:p-0 rounded-2xl shadow-[0_0_40px_rgba(253,251,247,0.8)] md:shadow-none border border-white/50 md:border-transparent">
+        <p id="about-text-1" className="about-copy text-xl md:text-[32px] font-medium italic font-body text-stone-800 mb-4 md:mb-6 leading-relaxed drop-shadow-sm md:drop-shadow-none" style={{ opacity: 0 }}>
           {text1}
         </p>
         <span id="about-divider" aria-hidden="true" className="mx-auto mb-4 md:mb-6 block h-px w-20 origin-center scale-x-0 bg-amber-800/70" />

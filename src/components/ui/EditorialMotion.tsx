@@ -32,7 +32,7 @@ export function ImageReveal({ children, className = '' }: { children: ReactNode;
   const reduced = useReducedMotion();
   return <div className={`relative ${className}`}>
     {children}
-    {!reduced && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 origin-right bg-[#fdfbf7]"
+    {!reduced && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 origin-right bg-paper"
       initial={{ scaleX: 1 }} whileInView={{ scaleX: 0 }} viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }} />}
   </div>;
