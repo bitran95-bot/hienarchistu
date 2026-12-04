@@ -15,7 +15,8 @@ import { useTranslation } from '../i18n';
 import type { Project } from '../types';
 import { SubpageNavigation } from '../components/SubpageNavigation';
 import { DesktopProjectViewer } from '../components/DesktopProjectViewer';
-import { ProjectModelPanel } from '../components/ProjectModelPanel';
+import { ProjectModelSection } from '../components/ProjectModelPanel';
+import { enterDelay } from '../utils/enter';
 import { ProjectShareLink } from '../components/ProjectShareLink';
 import { RevealHeading, MediaTransition } from '../components/ui/EditorialMotion';
 import { ProjectTile } from '../components/ProjectTile';
@@ -97,17 +98,16 @@ export default function ProjectsPage() {
   const pdfCountLoaded = pdfPageInfo?.projectId === selectedProject?._id;
   const pdfPageCount = pdfCountLoaded ? pdfPageInfo?.count || 1 : 1;
   const mediaKeys = selectedProject ? projectMediaKeys(selectedProject, projectImages.length, pdfPageCount) : [];
-  const galleryKeys = mediaKeys.filter(key => key !== 'model');
-  const navigationKeys = isMobile ? galleryKeys : mediaKeys;
+  const navigationKeys = mediaKeys;
   const requestedMedia = new URLSearchParams(location.search).get('media');
   const pendingPdfPage = requestedMedia?.match(/^pdf-([1-9]\d*)$/);
   const isPendingPdfPage = Boolean(selectedProject?.pdfFileUrl && !pdfCountLoaded && pendingPdfPage);
-  const defaultMedia = (isMobile ? galleryKeys[0] : mediaKeys[0]) || mediaKeys[0] || null;
+  // Mở dự án luôn bắt đầu bằng ảnh chính; mô hình 3D nằm riêng dưới phần nội dung.
+  const defaultMedia = mediaKeys[0] || null;
   const activeMedia = requestedMedia && (mediaKeys.includes(requestedMedia) || isPendingPdfPage)
     ? requestedMedia : defaultMedia;
   const activeImageIndex = activeMedia?.startsWith('image-') ? Number(activeMedia.slice(6)) - 1 : -1;
   const showingPdf = activeMedia?.startsWith('pdf-') || false;
-  const showMobileModel = activeMedia === 'model';
   const mediaCount = navigationKeys.length;
   const navigateMedia = (mediaKey: string) => {
     if (!selectedProject || mediaKey === activeMedia && requestedMedia === mediaKey) return;
@@ -180,7 +180,7 @@ export default function ProjectsPage() {
               {t.nav.projects}
             </RevealHeading>
             {isDataLoaded && projects.length > 0 && (
-              <sup className="mt-1 font-heading text-lg font-medium tabular-nums text-ink/70 md:mt-3 md:text-2xl" aria-label={`${projects.length} ${t.nav.projects}`}>
+              <sup className="enter-fade mt-1 font-heading text-lg font-medium tabular-nums text-ink/70 md:mt-3 md:text-2xl" aria-label={`${projects.length} ${t.nav.projects}`} style={enterDelay(420)}>
                 ({projects.length})
               </sup>
             )}
@@ -189,7 +189,7 @@ export default function ProjectsPage() {
           {/* Câu giới thiệu + mô tả dự án đang trỏ chuột (góc trên bên phải) */}
           <div className="lg:col-span-3 lg:col-start-10 lg:mt-3">
             {showcase && (
-              <div className="relative hidden min-h-[11rem] border-t border-line pt-5 lg:block" aria-live="polite">
+              <div className="enter-up relative hidden min-h-[11rem] border-t border-line pt-5 lg:block" style={enterDelay(300)} aria-live="polite">
                 <AnimatePresence mode="wait">
                   {activeProject && (
                     <motion.div
@@ -221,7 +221,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Góc dưới bên trái: vị trí đang xem + chuyển Lưới/Danh sách */}
-          <div className="mt-8 flex items-center justify-between gap-4 lg:col-span-4 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end">
+          <div className="enter-left mt-8 flex items-center justify-between gap-4 lg:col-span-4 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end" style={enterDelay(450)}>
             {showcase && rowCount > 1 && (
               <span className="label-caps hidden text-[12px] tabular-nums text-ink/60 lg:block">
                 {String(currentRow * 3 + 1).padStart(2, '0')}–{String(Math.min(currentRow * 3 + 3, projects.length)).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
@@ -415,19 +415,19 @@ export default function ProjectsPage() {
                 <RevealHeading className="text-4xl md:text-5xl font-heading font-bold text-ink mb-8 border-b border-stone-200 pb-6">
                   {selectedProject.name}
                 </RevealHeading>
-                <ProjectShareLink key={projectPath(selectedProject)} project={selectedProject} mediaKey={activeMedia} className="mb-8 inline-block text-sm font-semibold text-amber-800 underline underline-offset-4" />
+                <ProjectShareLink key={projectPath(selectedProject)} project={selectedProject} mediaKey={activeMedia} className="enter-fade mb-8 inline-block text-sm font-semibold text-amber-800 underline underline-offset-4" />
 
-                <ProjectContact key={selectedProject._id} name={selectedProject.name} />
+                <div className="enter-up" style={enterDelay(200)}><ProjectContact key={selectedProject._id} name={selectedProject.name} /></div>
 
                 {selectedProject.generalInfo && (
-                  <div className="mb-10">
+                  <div className="enter-up mb-10 mt-8" style={enterDelay(280)}>
                     <h4 className="text-sm font-bold text-stone-400 uppercase tracking-wider mb-3">{t.projectDetail.generalInfo}</h4>
                     <p className="text-lg text-stone-600 whitespace-pre-wrap leading-relaxed">{selectedProject.generalInfo}</p>
                   </div>
                 )}
 
                 {selectedProject.content && (
-                  <div className="mb-12">
+                  <div className="enter-up mb-12" style={enterDelay(340)}>
                     <h4 className="text-sm font-bold text-stone-400 uppercase tracking-wider mb-4">{t.projectDetail.story}</h4>
                     <p className="text-stone-700 whitespace-pre-wrap leading-[2.5] font-handwriting text-lg">{selectedProject.content}</p>
                   </div>
@@ -448,26 +448,16 @@ export default function ProjectsPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Ảnh chính hiện trước; mô hình 3D (nếu có) nằm dưới phần nội dung */}
+                {selectedProject.modelFileUrl && (
+                  <ProjectModelSection url={selectedProject.modelFileUrl} name={selectedProject.name} className="mt-10" />
+                )}
               </div>
 
               {/* Right Side: Slideshow / PDF Viewer */}
               <div className="relative order-1 w-full shrink-0 bg-stone-100 px-4 pb-4 pt-16">
-                {selectedProject.modelFileUrl && (
-                  <button
-                    onClick={() => navigateMedia(showMobileModel ? galleryKeys[0] || 'model' : 'model')}
-                    className="absolute left-6 top-6 z-10 rounded-full bg-white px-4 py-2 text-xs font-bold text-stone-800 shadow-sm"
-                  >
-                    {showMobileModel ? t.projectDetail.viewPhotos : t.projectDetail.viewModel}
-                  </button>
-                )}
-                {showMobileModel && selectedProject.modelFileUrl ? (
-                  <ProjectModelPanel
-                    url={selectedProject.modelFileUrl}
-                    name={selectedProject.name}
-                    className="h-[min(74dvh,720px)] w-full"
-                    fallback={selectedProject.image?.asset ? <img src={urlFor(selectedProject.image).width(1000).auto('format').url()} alt={selectedProject.name} className="h-full w-full object-contain" /> : undefined}
-                  />
-                ) : mediaCount > 0 ? (
+                {mediaCount > 0 ? (
                   <>
                     <MediaTransition key={`${selectedProject._id}-${showingPdf ? 'pdf' : activeMedia}`} direction={mediaDirection} className="relative h-[min(74dvh,720px)] w-full overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
                       {showingPdf && selectedProject.pdfFileUrl ? (

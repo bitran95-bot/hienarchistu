@@ -30,7 +30,7 @@ test('home renders the appropriate experience for the device', async ({ page, is
   if (isMobile) expect(backgroundTextureRequests.some(url => /sunlit-wall-(960|1440)\.webp/.test(url))).toBe(true);
 });
 
-test('desktop project viewer starts with a rotatable model, then shows project photos', async ({ page, isMobile }) => {
+test('desktop project viewer opens on the main photo with the 3D model below the text', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop uses the editorial split layout.');
   const withModel = {
     ...siteData,
@@ -40,11 +40,14 @@ test('desktop project viewer starts with a rotatable model, then shows project p
   await page.goto('/projects');
   await page.getByRole('button', { name: 'View details: Courtyard House' }).click();
   const viewer = page.getByRole('dialog', { name: 'Courtyard House' });
-  await expect(viewer.getByRole('group', { name: '3D model of Courtyard House' })).toBeVisible();
-  await expect(viewer.locator('canvas')).toBeVisible();
-  await viewer.getByRole('button', { name: 'Next image' }).click();
-  await expect(viewer.getByRole('group', { name: '3D model of Courtyard House' })).toHaveCount(0);
   await expect(viewer.getByRole('img', { name: 'Courtyard House 1' })).toBeVisible();
+  await viewer.getByRole('heading', { name: '3D model' }).scrollIntoViewIfNeeded();
+  const model = viewer.getByRole('group', { name: '3D model of Courtyard House' });
+  await expect(model).toBeVisible();
+  await expect(model.locator('canvas')).toBeVisible();
+  await viewer.getByRole('button', { name: 'Next image' }).click();
+  await expect(viewer.getByRole('img', { name: 'Courtyard House 2' })).toBeVisible();
+  await expect(model).toBeVisible();
 });
 
 test('project photos stay fully visible and PDF pages use the same Next controls', async ({ page, isMobile }) => {
@@ -193,7 +196,7 @@ test('project viewer over the 3D scene accepts Next and wheel scrolling', async 
   }, { timeout: 15_000 }).toBeGreaterThan(0);
 });
 
-test('mobile project detail can reveal and rotate its 3D model', async ({ page, isMobile }) => {
+test('mobile project detail shows photos first and the 3D model below the text', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Desktop uses the editorial split layout.');
   const withModel = {
     ...siteData,
@@ -203,11 +206,11 @@ test('mobile project detail can reveal and rotate its 3D model', async ({ page, 
   await page.goto('/');
   await page.getByRole('link', { name: 'View details: Courtyard House' }).click();
   const viewer = page.getByRole('dialog', { name: 'Courtyard House' });
-  await viewer.getByRole('button', { name: 'View 3D model' }).click();
-  await expect(viewer.getByRole('group', { name: '3D model of Courtyard House' })).toBeVisible();
-  await expect(viewer.locator('canvas')).toBeVisible();
-  await viewer.getByRole('button', { name: 'View photos' }).click();
-  await expect(viewer.locator('canvas')).toHaveCount(0);
+  await expect(viewer.getByRole('img', { name: 'Courtyard House image 1' }).first()).toBeVisible();
+  await viewer.getByRole('heading', { name: '3D model' }).scrollIntoViewIfNeeded();
+  const model = viewer.getByRole('group', { name: '3D model of Courtyard House' });
+  await expect(model).toBeVisible();
+  await expect(model.locator('canvas')).toBeVisible();
 });
 
 test('projects load and open details', async ({ page }) => {

@@ -29,7 +29,7 @@ export interface Translations {
   };
   seo: { siteTitle: string; siteDesc: string };
   projectsPage: { title: string; subtitle: string; searchPlaceholder: string; noProjects: string; noMatch: string; clearSearch: string };
-  projectDetail: { generalInfo: string; story: string; video: string; noImage: string; viewDetail: string; zoomIn: string; gallery: string; detailHeader: string; viewInProjects: string; copyLink: string; linkCopied: string; copyMediaLink: string; mediaLinkCopied: string; modelOf: string; modelUnavailable: string; loadingModel: string; rotateModel: string; rotateModelMobile: string; viewModel: string; viewPhotos: string; previousImage: string; nextImage: string };
+  projectDetail: { generalInfo: string; story: string; video: string; noImage: string; viewDetail: string; zoomIn: string; gallery: string; detailHeader: string; viewInProjects: string; copyLink: string; linkCopied: string; copyMediaLink: string; mediaLinkCopied: string; modelOf: string; modelUnavailable: string; loadingModel: string; rotateModel: string; rotateModelMobile: string; modelTitle: string; viewModel: string; viewPhotos: string; previousImage: string; nextImage: string };
   servicesPage: {
     title: string;
     /** Tiêu đề ngắn trên màn hình quy trình (desktop). */
@@ -178,8 +178,9 @@ const vi: Translations = {
     modelOf: 'Mô hình 3D của',
     modelUnavailable: 'Chưa thể tải mô hình 3D. Vui lòng xem ảnh dự án.',
     loadingModel: 'Đang tải mô hình 3D...',
-    rotateModel: 'Kéo để xoay · cuộn để phóng to',
+    rotateModel: 'Kéo để xoay · Ctrl + cuộn để phóng to',
     rotateModelMobile: 'Chạm kéo để xoay · chụm để phóng to',
+    modelTitle: 'Mô hình 3D',
     viewModel: 'Xem mô hình 3D',
     viewPhotos: 'Xem ảnh',
     previousImage: 'Hình trước',

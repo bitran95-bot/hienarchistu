@@ -25,12 +25,13 @@ const LoadingFallback = () => (
   </div>
 )
 
-// Page transition variants
+// Chuyển trang: trang cũ mờ đi nhanh, trang mới hiện ra; từng phần tử trong trang mới
+// có hiệu ứng riêng (lớp .enter-* trong index.css) nên lớp bọc này chỉ cần mờ dần.
 const pageVariants = {
   initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-}
+  animate: { opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
+} as const
 
 function AnimatedRoutes() {
   const fetchData = useStore(state => state.fetchData)
@@ -38,14 +39,13 @@ function AnimatedRoutes() {
   const location = useLocation()
   const routeKey = /^\/projects(?:\/[^/]+)?$/.test(location.pathname) ? '/projects' : location.pathname
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" onExitComplete={() => { if (!window.location.hash) window.scrollTo(0, 0) }}>
       <motion.div
         key={routeKey}
         variants={pageVariants}
         initial="initial"
         animate="animate"
         exit="exit"
-        transition={{ duration: 0.25, ease: 'easeInOut' }}
         style={{ minHeight: '100vh' }}
       >
         <Routes location={location}>

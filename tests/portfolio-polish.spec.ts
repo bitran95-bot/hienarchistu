@@ -99,6 +99,9 @@ test('Services desktop process fits one 1920x1080 screen and lights layers on ho
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/services');
   const screen = page.locator('[data-process-screen]');
+  await expect(screen).toBeVisible();
+  // Đo sau khi hiệu ứng vào trang (trượt lên) chạy xong.
+  await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished)));
   const box = await screen.boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(1080);
   const stack = await page.locator('svg.process-stack--full').boundingBox();
