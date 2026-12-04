@@ -200,8 +200,8 @@ body.dark-mode #about-section p {
 .process-layer__num { font: 600 26px 'Barlow Condensed', Barlow, sans-serif; letter-spacing: .04em; fill: rgb(29 31 32 / 0.28); }
 .process-layer__leader { stroke: rgb(29 31 32 / 0.2); stroke-dasharray: 3 4; }
 .process-layer__dot { fill: rgb(29 31 32 / 0.25); }
-.process-layer__kicker { font: 600 12px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: rgb(29 31 32 / 0.4); }
-.process-layer__duration { font: 600 22px 'Barlow Condensed', Barlow, sans-serif; letter-spacing: .02em; text-transform: uppercase; fill: rgb(29 31 32 / 0.42); }
+.process-layer__kicker { font: 600 18px Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; fill: rgb(29 31 32 / 0.4); }
+.process-layer__duration { font: 600 30px 'Barlow Condensed', Barlow, sans-serif; letter-spacing: .02em; text-transform: uppercase; fill: rgb(29 31 32 / 0.42); }
 
 .process-layer--done .process-layer__top { stroke: rgb(0 0 0 / 0.31); }
 .process-layer--done .process-layer__side-l,
@@ -229,8 +229,3 @@ body.dark-mode #about-section p {
 }
 .process-stack--compact .process-layer:not(.process-layer--active) .process-layer__icon,
 .process-stack--compact .process-layer:not(.process-layer--active) .process-layer__num { opacity: 0; }
-/* Mép trên/dưới của khung ngăn xếp mờ dần khi các lớp trượt qua */
-.process-stage {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-}

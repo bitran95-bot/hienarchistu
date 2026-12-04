@@ -1,20 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
-import { Link } from 'react-router-dom';
 import { useTranslation } from '../i18n';
 import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
-import { ContactModal } from '../components/ui/ContactModal';
 import { ProcessStack } from '../components/services/ProcessStack';
-import { CX, HW, stackMetrics } from '../components/services/stackGeometry';
+import { stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 
 export default function ServicesPage() {
   const { t, lang } = useTranslation();
   const reducedMotion = useReducedMotion();
-  const [contactOpen, setContactOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -27,17 +24,48 @@ export default function ServicesPage() {
 
   const stackSteps = steps.map(step => ({ id: step.id, title: step.title, duration: step.duration }));
 
-  // Desktop: cuộn trong một khối dính (sticky); mỗi giai đoạn chiếm một đoạn cuộn.
-  const scrollTrackRef = useRef<HTMLDivElement>(null);
-  const [scrollIndex, setScrollIndex] = useState(0);
+  // Desktop: cả quy trình nằm gọn trong một màn hình; rê chuột xem nhanh, bấm để chọn.
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const { scrollYProgress } = useScroll({ target: scrollTrackRef, offset: ['start start', 'end end'] });
-  useMotionValueEvent(scrollYProgress, 'change', value => {
-    setScrollIndex(Math.min(steps.length - 1, Math.max(0, Math.floor(value * steps.length))));
-  });
-  const desktopIndex = previewIndex ?? scrollIndex;
+  const desktopIndex = previewIndex ?? selectedIndex;
+  const selectStep = (index: number) => { setSelectedIndex(index); setPreviewIndex(null); };
 
-  // Cả ngăn xếp trượt theo tiến độ cuộn để lớp đang xem luôn nằm giữa khung nhìn.
+  // Lăn chuột trong khung quy trình: mỗi nấc lăn chuyển sang giai đoạn kế tiếp / trước đó.
+  const screenRef = useRef<HTMLElement>(null);
+  const selectedRef = useRef(0);
+  useEffect(() => { selectedRef.current = selectedIndex; }, [selectedIndex]);
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    let acc = 0;
+    let lockedUntil = 0;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      // Cho phép cuộn bên trong khung nội dung khi nó còn chỗ để cuộn.
+      const panel = (event.target as HTMLElement).closest<HTMLElement>('[data-process-panel]');
+      if (panel && panel.scrollHeight - panel.clientHeight > 12) { // bỏ qua phần dấu góc nhô ra
+        const atTop = panel.scrollTop <= 0;
+        const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+        if ((event.deltaY < 0 && !atTop) || (event.deltaY > 0 && !atBottom)) return;
+      }
+      const next = selectedRef.current + (event.deltaY > 0 ? 1 : -1);
+      if (next < 0 || next > steps.length - 1) return; // ở hai đầu: để trang cuộn bình thường
+      event.preventDefault();
+      const now = performance.now();
+      if (now < lockedUntil) return;
+      acc += event.deltaY;
+      if (Math.abs(acc) < 40) return;
+      acc = 0;
+      lockedUntil = now + 450;
+      selectedRef.current = next;
+      setSelectedIndex(next);
+      setPreviewIndex(null);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [steps.length]);
+
+  // Ngăn xếp co giãn để đủ 6 lớp lọt trong khung, không cắt.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -48,22 +76,8 @@ export default function ServicesPage() {
     return () => ro.disconnect();
   }, []);
   const metrics = stackMetrics('full', steps.length);
-  const stackWidth = Math.min(stage.w, 640);
-  const stackScale = stackWidth / metrics.width;
-  const stackY = useTransform(scrollYProgress, value => {
-    const focus = Math.min(steps.length - 1, Math.max(0, value * steps.length - 0.5));
-    return stage.h / 2 - (metrics.cy0 + focus * metrics.gap) * stackScale;
-  });
-
-  const scrollToStep = (index: number) => {
-    const track = scrollTrackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const distance = rect.height - window.innerHeight;
-    const top = window.scrollY + rect.top + distance * ((index + 0.5) / steps.length);
-    setPreviewIndex(null);
-    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
+  const stackScale = Math.min(stage.w / metrics.width, stage.h / metrics.height) || 0;
+  const stackWidth = metrics.width * stackScale;
 
   // Mobile: vuốt ngang trên ngăn xếp để chuyển giai đoạn.
   const [mobileIndex, setMobileIndex] = useState(0);
@@ -118,53 +132,31 @@ export default function ServicesPage() {
 
       <SubpageNavigation />
 
-      {/* Desktop: toàn bộ màn hình đầu được ghim từ đầu trang; cuộn chuột chỉ làm các lớp trượt,
-          tiêu đề và khung nội dung đứng yên. */}
-      <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
-        <div className="sticky top-0 flex h-screen flex-col pt-[81px]">
-          <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-12">
-            <header className="border-b border-stone-200/60 pb-5 pt-6 text-center">
-              <RevealHeading as="h1" className="text-[50px] leading-[1.02] text-ink">
-                {t.servicesPage.stackTitle}
-              </RevealHeading>
-            </header>
-            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
-              <div ref={stageRef} className="relative h-full">
-                {/* Chỉ các tấm trượt theo cuộn; nhãn thời gian đứng yên ở giữa, chỉ vào tấm đang xem */}
-                <div className="process-stage absolute inset-0 overflow-hidden">
-                  <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
-                    <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step} labels={false}
-                      className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
-                  </motion.div>
-                </div>
-                <div aria-hidden="true" className="pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center"
-                  style={{ right: `calc(100% - ${(CX - HW - 4) * stackScale}px)` }}>
-                  <div className="whitespace-nowrap text-right">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div key={steps[desktopIndex].id} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : .25 }}>
-                        <p className="label-caps text-process-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
-                        <p className="ml-auto max-w-[13ch] whitespace-normal font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                  <span className="ml-4 h-px w-16 shrink-0 border-t border-dashed border-process xl:w-24" />
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-process" />
-                </div>
-              </div>
-              <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
-                <BlueprintCorners />
-                {progressBar(desktopIndex)}
-                <div aria-live="polite">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
-                  </AnimatePresence>
-                </div>
+      {/* Desktop: toàn bộ quy trình lọt trong một màn hình (thiết kế cho 1920×1080) */}
+      <section ref={screenRef} data-process-screen className="hidden h-[calc(100svh-81px)] min-h-[640px] lg:block">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col px-12">
+          <header className="border-b border-stone-200/60 pb-4 pt-5 text-center">
+            <RevealHeading as="h1" className="text-[44px] leading-[1.02] text-ink xl:text-[50px]">
+              {t.servicesPage.stackTitle}
+            </RevealHeading>
+          </header>
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-12 py-6">
+            <div ref={stageRef} className="flex h-full min-h-0 items-center justify-center">
+              <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
+                className="block h-auto" style={{ width: stackWidth }} onPreview={setPreviewIndex} onSelect={selectStep} />
+            </div>
+            <div data-process-panel className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
+              <BlueprintCorners />
+              {progressBar(desktopIndex)}
+              <div aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
+                </AnimatePresence>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Mobile / tablet header */}
       <header className="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto lg:hidden">
@@ -186,8 +178,8 @@ export default function ServicesPage() {
         </motion.div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-12 lg:pt-16">
-        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600 lg:mb-0">
+      <section className="mx-auto max-w-7xl px-6 pb-28 md:px-12 lg:hidden">
+        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600">
           <p>{lang === 'vi' ? 'Từ định hướng kiến trúc, tổ chức không gian đến thiết kế nội thất và hồ sơ kỹ thuật. Phạm vi công việc, sản phẩm bàn giao và tiến độ sẽ được thống nhất theo nhu cầu của từng dự án.' : 'From architectural direction and spatial planning to interiors and technical documentation. Scope, deliverables and schedule are agreed around the needs of each project.'}</p>
         </div>
         {/* Mobile / tablet: ngăn xếp gọn, vuốt ngang để đổi giai đoạn */}
@@ -231,47 +223,6 @@ export default function ServicesPage() {
 
       </section>
 
-      {/* Minimalist Philosophy Statement (Font chữ ngay ngắn, tối giản) */}
-      <section className="py-20 px-6 md:px-12 max-w-4xl mx-auto border-t border-stone-200/60 text-center">
-        <h3 className="label-caps font-body text-accent-700 mb-6">
-          {lang === 'vi' ? 'Triết lý đồng hành' : 'Our approach'}
-        </h3>
-        <p className="text-xl sm:text-2xl font-sans font-normal text-ink leading-relaxed max-w-3xl mx-auto">
-          {lang === 'vi' ? 'Quy trình thiết kế là hành trình thấu hiểu và kiến tạo không gian sống bền vững, thích ứng với tự nhiên và tôn trọng bản sắc của gia chủ.' : 'Design begins with understanding people: creating lasting spaces that respond to nature and reflect the identity of those who live in them.'}
-        </p>
-      </section>
-
-      {/* Minimalist CTA Section */}
-      <section className="pt-20 pb-28 md:pb-20 px-6 md:px-12 bg-ink text-white text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl tracking-[0.02em] mb-4 leading-tight">
-            {t.servicesPage.ctaTitle}
-          </h2>
-          <p className="text-stone-400 text-base sm:text-lg mb-10 font-sans font-normal leading-relaxed">
-            {t.servicesPage.ctaDesc}
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={() => setContactOpen(true)}
-              className="w-full sm:w-auto px-8 py-3.5 bg-paper hover:bg-stone-200 text-ink font-heading font-semibold uppercase text-sm tracking-[0.04em] transition-all duration-300"
-            >
-              {t.servicesPage.ctaButton}
-            </button>
-            <Link
-              to="/projects"
-              className="w-full sm:w-auto px-8 py-3.5 bg-transparent hover:bg-white/10 text-white font-heading font-semibold uppercase text-sm tracking-[0.04em] border border-white/20 transition-all duration-300"
-            >
-              {t.servicesPage.exploreProjects}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-10 px-6 bg-stone-950 border-t border-white/5 text-stone-500 text-center text-xs">
-        <p>© {new Date().getFullYear()} Hiên Archi Studio. All rights reserved.</p>
-      </footer>
-
       {/* Back to top button */}
       <AnimatePresence>
         {showBackToTop && (
@@ -291,10 +242,6 @@ export default function ServicesPage() {
         )}
       </AnimatePresence>
 
-      {/* Contact Modal */}
-      <AnimatePresence>
-        {contactOpen && <ContactModal variant="centered" onClose={() => setContactOpen(false)} />}
-      </AnimatePresence>
     </div>
   );
 }

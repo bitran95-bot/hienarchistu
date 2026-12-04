@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => { await installFixtures(page); });
 test('every contact entry offers the form and direct Services loads CMS settings', async ({ page }) => {
   await page.route(sanityQuery, route => route.fulfill({ json: { result: { ...siteData, settings: { ...siteData.settings, instagram: 'https://instagram.com/studio_fixture' } } } }));
   await page.goto('/services');
-  await page.getByRole('button', { name: 'Contact Us Now', exact: true }).click();
+  await page.getByRole('button', { name: 'Contact', exact: true }).filter({ visible: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Contact', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Email', exact: true })).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'studio_fixture' })).toHaveAttribute('href', 'https://instagram.com/studio_fixture');
@@ -94,24 +94,35 @@ test('Services mobile stack changes phase from tabs and horizontal swipes', asyn
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 });
 
-test('Services desktop layers light up while scrolling and on hover', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Scroll-driven stack is the desktop layout.');
+test('Services desktop process fits one 1920x1080 screen and lights layers on hover and click', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The full stack is the desktop layout.');
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/services');
+  const screen = page.locator('[data-process-screen]');
+  const box = await screen.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(1080);
+  const stack = await page.locator('svg.process-stack--full').boundingBox();
+  expect(stack!.y).toBeGreaterThanOrEqual(0);
+  expect(stack!.y + stack!.height).toBeLessThanOrEqual(1080);
   const detail = page.locator('#desktop-step-detail');
   const layer = (i: number) => page.locator(`svg.process-stack--full [data-layer="${i}"]`);
   await expect(layer(0)).toHaveAttribute('data-state', 'active');
-  await layer(3).hover();
+  await layer(3).focus();
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Detailed 3D Rendering');
-  await page.mouse.move(5, 5);
-  await page.evaluate(() => {
-    const track = document.querySelector<HTMLElement>('[data-process-track]')!;
-    const rect = track.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + rect.top + (rect.height - window.innerHeight) * (4.5 / 6));
-  });
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
+  await layer(3).blur();
+  await expect(layer(3)).toHaveAttribute('data-state', 'active');
+  await expect(layer(1)).toHaveAttribute('data-state', 'done');
+  // Lăn chuột chuyển giai đoạn
+  await page.mouse.move(1500, 500);
+  await page.mouse.wheel(0, 120);
   await expect(layer(4)).toHaveAttribute('data-state', 'active');
-  await expect(layer(2)).toHaveAttribute('data-state', 'done');
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Technical Construction Drawings');
+  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, -120);
+  await expect(layer(3)).toHaveAttribute('data-state', 'active');
 });
 
 test('reduced motion leaves project titles visible and complete', async ({ page }) => {

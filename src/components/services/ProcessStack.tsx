@@ -69,6 +69,7 @@ type Props = {
   variant: Variant;
   stepLabel: string;
   className?: string;
+  style?: React.CSSProperties;
   /** Vẽ nhãn thời gian bên trái mỗi lớp (chỉ bản 'full'). */
   labels?: boolean;
   /** Rê chuột / focus vào một lớp (null khi rời đi). */
@@ -77,7 +78,7 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-export function ProcessStack({ steps, active, variant, stepLabel, className, labels = true, onPreview, onSelect }: Props) {
+export function ProcessStack({ steps, active, variant, stepLabel, className, style, labels = true, onPreview, onSelect }: Props) {
   const { gap, lift } = LAYOUT[variant];
   const n = steps.length;
   const cy0 = HH + lift + 12;
@@ -106,7 +107,7 @@ export function ProcessStack({ steps, active, variant, stepLabel, className, lab
   const order = steps.map((_, i) => i).reverse();
 
   return (
-    <svg viewBox={viewBox} className={`process-stack--${variant} ${className ?? ''}`} role="group" aria-label={stepLabel}
+    <svg viewBox={viewBox} style={style} className={`process-stack--${variant} ${className ?? ''}`} role="group" aria-label={stepLabel}
       onMouseLeave={() => onPreview?.(null)}>
 
       {order.map(i => {
@@ -137,11 +138,11 @@ export function ProcessStack({ steps, active, variant, stepLabel, className, lab
               <g className="process-layer__label" aria-hidden="true">
                 <line x1={242} y1={cy} x2={CX - HW - 8} y2={cy} className="process-layer__leader" />
                 <circle cx={CX - HW - 4} cy={cy} r={3} className="process-layer__dot" />
-                <text x={230} y={cy - (lines.length > 1 ? 24 : 12)} textAnchor="end" className="process-layer__kicker">
+                <text x={230} y={cy - (lines.length > 1 ? 36 : 20)} textAnchor="end" className="process-layer__kicker">
                   {stepLabel} {step.id}
                 </text>
                 {lines.map((line, k) => (
-                  <text key={k} x={230} y={cy + 10 + k * 22} textAnchor="end" className="process-layer__duration">{line}</text>
+                  <text key={k} x={230} y={cy + 14 + k * 30} textAnchor="end" className="process-layer__duration">{line}</text>
                 ))}
               </g>
             )}
