@@ -36,8 +36,9 @@ const CURTAIN_EASE = [0.7, 0, 0.3, 1] as const
 const pageVariants = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
-  // Trang cũ đứng yên dưới màn che cho tới khi bị che kín.
-  exit: { opacity: 0.99, transition: { duration: CURTAIN_HALF } },
+  // Trang cũ mờ nhanh trong lúc màn che kéo lên. Giữ ngắn: trang chủ 3D vẫn vẽ trong lúc
+  // chờ, nên chờ lâu hơn làm trang mới mở chậm hẳn trên máy yếu.
+  exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
 } as const
 
 const reducedPageVariants = {
