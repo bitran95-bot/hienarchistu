@@ -94,24 +94,26 @@ test('Services mobile stack changes phase from tabs and horizontal swipes', asyn
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 });
 
-test('Services desktop layers light up while scrolling and on hover', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Scroll-driven stack is the desktop layout.');
+test('Services desktop process fits one 1920x1080 screen and lights layers on hover and click', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The full stack is the desktop layout.');
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/services');
+  const screen = page.locator('[data-process-screen]');
+  const box = await screen.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(1080);
+  const stack = await page.locator('svg.process-stack--full').boundingBox();
+  expect(stack!.y).toBeGreaterThanOrEqual(0);
+  expect(stack!.y + stack!.height).toBeLessThanOrEqual(1080);
   const detail = page.locator('#desktop-step-detail');
   const layer = (i: number) => page.locator(`svg.process-stack--full [data-layer="${i}"]`);
   await expect(layer(0)).toHaveAttribute('data-state', 'active');
-  await layer(3).hover();
+  await layer(3).focus();
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Detailed 3D Rendering');
-  await page.mouse.move(5, 5);
-  await page.evaluate(() => {
-    const track = document.querySelector<HTMLElement>('[data-process-track]')!;
-    const rect = track.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + rect.top + (rect.height - window.innerHeight) * (4.5 / 6));
-  });
-  await expect(layer(4)).toHaveAttribute('data-state', 'active');
-  await expect(layer(2)).toHaveAttribute('data-state', 'done');
-  await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Technical Construction Drawings');
+  await page.keyboard.press('Enter');
+  await layer(3).blur();
+  await expect(layer(3)).toHaveAttribute('data-state', 'active');
+  await expect(layer(1)).toHaveAttribute('data-state', 'done');
 });
 
 test('reduced motion leaves project titles visible and complete', async ({ page }) => {

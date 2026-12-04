@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
 import { Link } from 'react-router-dom';
@@ -8,7 +8,7 @@ import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
 import { ContactModal } from '../components/ui/ContactModal';
 import { ProcessStack } from '../components/services/ProcessStack';
-import { CX, HW, stackMetrics } from '../components/services/stackGeometry';
+import { stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 
 export default function ServicesPage() {
@@ -27,17 +27,13 @@ export default function ServicesPage() {
 
   const stackSteps = steps.map(step => ({ id: step.id, title: step.title, duration: step.duration }));
 
-  // Desktop: cuộn trong một khối dính (sticky); mỗi giai đoạn chiếm một đoạn cuộn.
-  const scrollTrackRef = useRef<HTMLDivElement>(null);
-  const [scrollIndex, setScrollIndex] = useState(0);
+  // Desktop: cả quy trình nằm gọn trong một màn hình; rê chuột xem nhanh, bấm để chọn.
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const { scrollYProgress } = useScroll({ target: scrollTrackRef, offset: ['start start', 'end end'] });
-  useMotionValueEvent(scrollYProgress, 'change', value => {
-    setScrollIndex(Math.min(steps.length - 1, Math.max(0, Math.floor(value * steps.length))));
-  });
-  const desktopIndex = previewIndex ?? scrollIndex;
+  const desktopIndex = previewIndex ?? selectedIndex;
+  const selectStep = (index: number) => { setSelectedIndex(index); setPreviewIndex(null); };
 
-  // Cả ngăn xếp trượt theo tiến độ cuộn để lớp đang xem luôn nằm giữa khung nhìn.
+  // Ngăn xếp co giãn để đủ 6 lớp lọt trong khung, không cắt.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -48,22 +44,8 @@ export default function ServicesPage() {
     return () => ro.disconnect();
   }, []);
   const metrics = stackMetrics('full', steps.length);
-  const stackWidth = Math.min(stage.w, 640);
-  const stackScale = stackWidth / metrics.width;
-  const stackY = useTransform(scrollYProgress, value => {
-    const focus = Math.min(steps.length - 1, Math.max(0, value * steps.length - 0.5));
-    return stage.h / 2 - (metrics.cy0 + focus * metrics.gap) * stackScale;
-  });
-
-  const scrollToStep = (index: number) => {
-    const track = scrollTrackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const distance = rect.height - window.innerHeight;
-    const top = window.scrollY + rect.top + distance * ((index + 0.5) / steps.length);
-    setPreviewIndex(null);
-    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
+  const stackScale = Math.min(stage.w / metrics.width, stage.h / metrics.height) || 0;
+  const stackWidth = metrics.width * stackScale;
 
   // Mobile: vuốt ngang trên ngăn xếp để chuyển giai đoạn.
   const [mobileIndex, setMobileIndex] = useState(0);
@@ -118,53 +100,31 @@ export default function ServicesPage() {
 
       <SubpageNavigation />
 
-      {/* Desktop: toàn bộ màn hình đầu được ghim từ đầu trang; cuộn chuột chỉ làm các lớp trượt,
-          tiêu đề và khung nội dung đứng yên. */}
-      <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
-        <div className="sticky top-0 flex h-screen flex-col pt-[81px]">
-          <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-12">
-            <header className="border-b border-stone-200/60 pb-5 pt-6 text-center">
-              <RevealHeading as="h1" className="text-[50px] leading-[1.02] text-ink">
-                {t.servicesPage.stackTitle}
-              </RevealHeading>
-            </header>
-            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
-              <div ref={stageRef} className="relative h-full">
-                {/* Chỉ các tấm trượt theo cuộn; nhãn thời gian đứng yên ở giữa, chỉ vào tấm đang xem */}
-                <div className="process-stage absolute inset-0 overflow-hidden">
-                  <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
-                    <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step} labels={false}
-                      className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
-                  </motion.div>
-                </div>
-                <div aria-hidden="true" className="pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center"
-                  style={{ right: `calc(100% - ${(CX - HW - 4) * stackScale}px)` }}>
-                  <div className="whitespace-nowrap text-right">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div key={steps[desktopIndex].id} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : .25 }}>
-                        <p className="label-caps text-process-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
-                        <p className="ml-auto max-w-[13ch] whitespace-normal font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                  <span className="ml-4 h-px w-16 shrink-0 border-t border-dashed border-process xl:w-24" />
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-process" />
-                </div>
-              </div>
-              <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
-                <BlueprintCorners />
-                {progressBar(desktopIndex)}
-                <div aria-live="polite">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
-                  </AnimatePresence>
-                </div>
+      {/* Desktop: toàn bộ quy trình lọt trong một màn hình (thiết kế cho 1920×1080) */}
+      <section data-process-screen className="hidden h-[calc(100svh-81px)] min-h-[640px] lg:block">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col px-12">
+          <header className="border-b border-stone-200/60 pb-4 pt-5 text-center">
+            <RevealHeading as="h1" className="text-[44px] leading-[1.02] text-ink xl:text-[50px]">
+              {t.servicesPage.stackTitle}
+            </RevealHeading>
+          </header>
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-12 py-6">
+            <div ref={stageRef} className="flex h-full min-h-0 items-center justify-center">
+              <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
+                className="block h-auto" style={{ width: stackWidth }} onPreview={setPreviewIndex} onSelect={selectStep} />
+            </div>
+            <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
+              <BlueprintCorners />
+              {progressBar(desktopIndex)}
+              <div aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
+                </AnimatePresence>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Mobile / tablet header */}
       <header className="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto lg:hidden">
