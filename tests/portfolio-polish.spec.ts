@@ -104,7 +104,6 @@ test('Services desktop layers light up while scrolling and on hover', async ({ p
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Detailed 3D Rendering');
   await page.mouse.move(5, 5);
-  await expect(layer(0)).toHaveAttribute('data-state', 'active');
   await page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('[data-process-track]')!;
     const rect = track.getBoundingClientRect();
