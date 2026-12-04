@@ -1,9 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { StrictMode, lazy, Suspense, useEffect } from 'react'
+import { StrictMode, lazy, Suspense, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createPortal } from 'react-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
+import { motion, AnimatePresence, MotionConfig, useAnimationControls, useReducedMotion } from 'framer-motion'
 import { I18nProvider } from './i18n'
 import './index.css'
 import { registerSW } from 'virtual:pwa-register'
@@ -11,6 +12,7 @@ import { useStore } from './store/useStore'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { startAnalytics } from './utils/analytics'
+import { startKeepPhrases } from './utils/keepPhrases'
 
 // Lazy load trang phụ để không ảnh hưởng trang chính 3D
 const ShopPage = lazy(() => import('./pages/ShopPage'))
@@ -25,24 +27,60 @@ const LoadingFallback = () => (
   </div>
 )
 
-// Chuyển trang: trang cũ mờ đi nhanh, trang mới hiện ra; từng phần tử trong trang mới
-// có hiệu ứng riêng (lớp .enter-* trong index.css) nên lớp bọc này chỉ cần mờ dần.
+// Chuyển trang (thông số từ Hiên Site Tuner): một màn che màu than chì kéo lên che trang cũ,
+// trang mới gắn vào bên dưới rồi màn che rút lên trên, tổng cộng 750ms. Từng phần tử của
+// trang mới có hiệu ứng riêng (lớp .enter-* trong index.css), bắt đầu khi màn che rút đi.
+const CURTAIN_HALF = 0.375
+const CURTAIN_EASE = [0.7, 0, 0.3, 1] as const
+
 const pageVariants = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } },
-  exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
+  animate: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
+  // Trang cũ đứng yên dưới màn che cho tới khi bị che kín.
+  exit: { opacity: 0.99, transition: { duration: CURTAIN_HALF } },
 } as const
+
+const reducedPageVariants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
+} as const
+
+function PageCurtain({ routeKey }: { routeKey: string }) {
+  const reduced = useReducedMotion()
+  const controls = useAnimationControls()
+  const firstRoute = useRef(routeKey)
+  useEffect(() => {
+    if (routeKey === firstRoute.current || reduced) return
+    firstRoute.current = ''
+    let cancelled = false
+    void (async () => {
+      controls.set({ scaleY: 0, originY: 1 })
+      await controls.start({ scaleY: 1, transition: { duration: CURTAIN_HALF, ease: CURTAIN_EASE } })
+      if (cancelled) return
+      controls.set({ originY: 0 })
+      await controls.start({ scaleY: 0, transition: { duration: CURTAIN_HALF, ease: CURTAIN_EASE, delay: 0.04 } })
+    })()
+    return () => { cancelled = true }
+  }, [routeKey, reduced, controls])
+  // Gắn thẳng vào body để nằm trên mọi lớp phủ (kể cả trang chi tiết dự án).
+  return createPortal(<motion.div aria-hidden="true" data-page-curtain className="pointer-events-none fixed inset-0 z-[400] bg-ink"
+    initial={{ scaleY: 0 }} animate={controls} style={{ originY: 1, willChange: 'transform' }} />, document.body)
+}
 
 function AnimatedRoutes() {
   const fetchData = useStore(state => state.fetchData)
   useEffect(() => { void fetchData() }, [fetchData])
   const location = useLocation()
+  const reduced = useReducedMotion()
   const routeKey = /^\/projects(?:\/[^/]+)?$/.test(location.pathname) ? '/projects' : location.pathname
   return (
+    <>
+    <PageCurtain routeKey={routeKey} />
     <AnimatePresence mode="wait" onExitComplete={() => { if (!window.location.hash) window.scrollTo(0, 0) }}>
       <motion.div
         key={routeKey}
-        variants={pageVariants}
+        variants={reduced ? reducedPageVariants : pageVariants}
         initial="initial"
         animate="animate"
         exit="exit"
@@ -86,6 +124,7 @@ function AnimatedRoutes() {
         </Routes>
       </motion.div>
     </AnimatePresence>
+    </>
   )
 }
 
@@ -96,6 +135,7 @@ document.head.querySelectorAll('[data-static-seo]').forEach(element => element.r
 // Register after load; optional 3D/PDF assets are fetched only when needed.
 if (import.meta.env.PROD) window.addEventListener('load', () => registerSW({ immediate: true }), { once: true });
 startAnalytics();
+startKeepPhrases();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

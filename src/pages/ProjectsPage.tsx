@@ -176,20 +176,20 @@ export default function ProjectsPage() {
         <div className={`mx-auto grid max-w-[1600px] grid-cols-1 pt-10 pb-24 md:pt-14 lg:grid-cols-12 lg:gap-x-8 lg:pt-10 ${showcase ? 'lg:h-full lg:grid-rows-[auto_minmax(0,1fr)] lg:pb-8' : ''}`}>
           {/* Tiêu đề lớn + số dự án */}
           <div className="flex items-start gap-2 md:gap-3 lg:col-span-7">
-            <RevealHeading as="h1" className="text-[52px] font-bold leading-[0.9] text-ink sm:text-[96px] lg:text-[clamp(104px,11.3vw,163px)]">
+            <RevealHeading as="h1" style={enterDelay(100, 900)} className="text-[52px] font-bold leading-[0.9] text-ink sm:text-[96px] lg:text-[clamp(99px,10.7vw,155px)]">
               {t.nav.projects}
             </RevealHeading>
             {isDataLoaded && projects.length > 0 && (
-              <sup className="enter-fade mt-1 font-heading text-lg font-medium tabular-nums text-ink/70 md:mt-3 md:text-2xl" aria-label={`${projects.length} ${t.nav.projects}`} style={enterDelay(420)}>
+              <sup className="enter-fade mt-1 font-heading text-lg font-medium tabular-nums text-ink/70 md:mt-3 md:text-[23px]" aria-label={`${projects.length} ${t.nav.projects}`} style={enterDelay(420)}>
                 ({projects.length})
               </sup>
             )}
           </div>
 
           {/* Câu giới thiệu + mô tả dự án đang trỏ chuột (góc trên bên phải) */}
-          <div className="lg:col-span-3 lg:col-start-10 lg:mt-3">
+          <div className="lg:col-span-3 lg:col-start-10 lg:-ml-[10px] lg:mt-[2px]">
             {showcase && (
-              <div className="enter-up relative hidden min-h-[11rem] border-t border-line pt-5 lg:block" style={enterDelay(300)} aria-live="polite">
+              <div className="enter-down relative hidden min-h-[11rem] border-t border-line pt-5 lg:block lg:w-[324px] lg:max-w-none" style={enterDelay(700, 750)} aria-live="polite">
                 <AnimatePresence mode="wait">
                   {activeProject && (
                     <motion.div
@@ -221,7 +221,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Góc dưới bên trái: vị trí đang xem + chuyển Lưới/Danh sách */}
-          <div className="enter-left mt-8 flex items-center justify-between gap-4 lg:col-span-4 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end" style={enterDelay(450)}>
+          <div className="enter-fade mt-8 flex items-center justify-between gap-4 lg:col-span-4 lg:row-start-2 lg:ml-[49px] lg:mt-8 lg:flex-col lg:items-start lg:justify-end" style={enterDelay(550, 600)}>
             {showcase && rowCount > 1 && (
               <span className="label-caps hidden text-[12px] tabular-nums text-ink/60 lg:block">
                 {String(currentRow * 3 + 1).padStart(2, '0')}–{String(Math.min(currentRow * 3 + 3, projects.length)).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}

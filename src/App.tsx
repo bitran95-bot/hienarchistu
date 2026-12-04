@@ -11,6 +11,7 @@ import { RecoveryMessage } from './components/ui/RecoveryMessage';
 import { SITE_URL, OG_IMAGE_URL } from './config/site';
 import { projectPath, projectSlug } from './utils/projectSlug';
 import { useTranslation } from './i18n';
+import { enterDelay } from './utils/enter';
 
 // Lazy load các component nặng để tăng tốc độ tải trang ban đầu (Code Splitting)
 // Keep the page content independent of the optional desktop 3D runtime.
@@ -103,7 +104,7 @@ function App() {
         /* ━━━ DESKTOP: Trải nghiệm 3D kệ sách immersive ━━━ */
         <>
           {/* Không gian 3D nền (Ban ngày sáng sủa) */}
-          <div className="fixed inset-0 w-full h-full z-0 bg-white">
+          <div className="enter-fade fixed inset-0 w-full h-full z-0 bg-white" style={enterDelay(0, 1200)}>
             <ErrorBoundary fallback={<div className="fixed bottom-6 right-6 z-20 max-w-sm"><RecoveryMessage scene /></div>}>
               <Suspense fallback={isDataLoaded && !error ? <InlineLoadingIndicator className="fixed bottom-6 right-6" /> : null}>
                 <DesktopCanvas />

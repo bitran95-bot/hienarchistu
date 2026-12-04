@@ -1,9 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { keepTogether } from '../../utils/keepPhrases';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /** Each naturally wrapped line shares a delay; the accessible heading stays intact. */
-export function RevealHeading({ children, as: Tag = 'h2', className = '' }: {
+export function RevealHeading({ children, as: Tag = 'h2', className = '', style }: {
   children: string; as?: 'h1' | 'h2' | 'h3'; className?: string;
+  /** Dùng enterDelay(ms, thờiLượng) để chỉnh lúc bắt đầu và độ dài hiệu ứng. */
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -23,8 +26,10 @@ export function RevealHeading({ children, as: Tag = 'h2', className = '' }: {
     observer.observe(heading);
     return () => observer.disconnect();
   }, [children]);
-  return <Tag ref={ref} aria-label={children} className={`editorial-heading ${className}`}>
-    <span aria-hidden="true">{children.split(/\s+/).map((word, i) => <span key={i}><span className="reveal-word"><span>{word}</span></span>{' '}</span>)}</span>
+  // Từ ghép giữ chung một khối (nối bằng khoảng trắng không ngắt) để không bị tách dòng.
+  const words = keepTogether(children).split(/ +/);
+  return <Tag ref={ref} aria-label={children} className={`editorial-heading ${className}`} style={style}>
+    <span aria-hidden="true">{words.map((word, i) => <span key={i}><span className="reveal-word"><span>{word}</span></span>{' '}</span>)}</span>
   </Tag>;
 }
 

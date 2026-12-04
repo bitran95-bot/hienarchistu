@@ -75,38 +75,39 @@ export function DesktopProjectViewer({ project, activeMedia, mediaKeys, directio
       className="pointer-events-auto fixed inset-0 z-[100] grid h-[100dvh] grid-cols-[43%_57%] bg-white text-[#171717]"
     >
       <section className="flex min-h-0 flex-col overflow-y-auto overscroll-y-contain border-r border-stone-100 px-[clamp(2rem,4vw,5rem)] pb-10 pt-10">
-        <p className="enter-down mb-14 text-[11px] font-bold uppercase tracking-[0.22em] text-stone-500">HIÊN studio / {t.nav.projects}</p>
-        <RevealHeading className="max-w-full break-words font-sans text-[clamp(3rem,5.7vw,7.5rem)] font-black leading-[0.94] tracking-[-0.075em]">
+        <p style={enterDelay(0, 500)} className="enter-fade mb-14 text-[11px] font-bold uppercase tracking-[0.22em] text-stone-500">HIÊN studio / {t.nav.projects}</p>
+        {/* Tên dự án: chữ 84%, lùi trái 16px, xuống 36px, vùng chữ 498px (Site Tuner) */}
+        <RevealHeading style={enterDelay(150, 900)} className="-ml-4 mt-9 max-w-[498px] break-words font-sans text-[clamp(2.52rem,4.79vw,6.3rem)] font-black leading-[0.94] tracking-[-0.075em]">
           {project.name}
         </RevealHeading>
-        <div className="enter-up" style={enterDelay(260)}><ProjectContact name={project.name} /></div>
+        <div className="enter-up" style={enterDelay(350, 600)}><ProjectContact name={project.name} /></div>
         <div className="mt-auto pt-12">
-          {project.generalInfo && <p className="enter-up max-w-lg whitespace-pre-line text-sm font-medium leading-7 text-stone-700" style={enterDelay(340)}>{project.generalInfo}</p>}
+          {project.generalInfo && <p className="enter-up max-w-[486px] whitespace-pre-line text-sm font-medium leading-7 text-stone-700" style={enterDelay(450, 700)}>{project.generalInfo}</p>}
           {project.content && (
-            <div className="enter-up mt-8 max-w-lg border-t border-stone-200 pt-6" style={enterDelay(420)}>
+            <div className="enter-up mt-8 max-w-lg border-t border-stone-200 pt-6" style={enterDelay(550, 700)}>
               <h3 className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-500">{t.projectDetail.story}</h3>
               <p className="whitespace-pre-line text-sm leading-7 text-stone-600">{project.content}</p>
             </div>
           )}
           {project.youtubeLink && (
-            <div className="enter-up mt-8 max-w-lg" style={enterDelay(480)}>
+            <div className="enter-up mt-8 max-w-lg" style={enterDelay(600, 700)}>
               <h3 className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-500">{t.projectDetail.video}</h3>
               <iframe className="aspect-video w-full" src={getYoutubeEmbedUrl(project.youtubeLink)} title={`${project.name} video`} loading="lazy" allowFullScreen />
             </div>
           )}
-          <div className="enter-fade mt-8 flex flex-wrap items-center gap-6 border-t border-stone-200 pt-5 text-xs font-bold uppercase tracking-[0.12em]" style={enterDelay(520)}>
+          <div className="enter-fade mt-8 flex flex-wrap items-center gap-6 border-t border-stone-200 pt-5 text-xs font-bold uppercase tracking-[0.12em]" style={enterDelay(750, 500)}>
             <ProjectShareLink project={project} mediaKey={mediaKeys ? currentMedia : null} />
             {project.pdfFileUrl && <a href={project.pdfFileUrl} target="_blank" rel="noopener noreferrer" className="hover:text-amber-700">PDF ↗</a>}
           </div>
           {/* Ảnh chính luôn hiện trước; mô hình 3D (nếu có) nằm dưới phần nội dung */}
           {project.modelFileUrl && (
-            <ProjectModelSection url={project.modelFileUrl} name={project.name} className="enter-up mt-10 max-w-lg" style={enterDelay(580)} />
+            <ProjectModelSection url={project.modelFileUrl} name={project.name} className="enter-up mt-10 max-w-lg" style={enterDelay(650, 800)} />
           )}
         </div>
       </section>
 
-      <section className="enter-mask relative min-h-0 bg-white" style={enterDelay(80)} aria-label={t.projectDetail.gallery}>
-        <button autoFocus onClick={onClose} aria-label={t.contact.close} className="enter-fade absolute right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-xl hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-amber-700">×</button>
+      <section className="enter-curtain relative min-h-0 bg-white" style={enterDelay(100, 1000)} aria-label={t.projectDetail.gallery}>
+        <button autoFocus onClick={onClose} aria-label={t.contact.close} style={enterDelay(300, 400)} className="enter-fade absolute right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-xl hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-amber-700">×</button>
           <MediaTransition key={`${project._id}-${showingPdf ? 'pdf' : currentMedia}`} direction={direction} className="absolute inset-0 pb-16">
             {showingPdf && project.pdfFileUrl ? (
               <Suspense fallback={<div role="status" className="flex h-full items-center justify-center">{t.scene.loadingData}</div>}>
@@ -119,7 +120,7 @@ export function DesktopProjectViewer({ project, activeMedia, mediaKeys, directio
             )}
           </MediaTransition>
         {slideCount > 1 && (
-          <div className="enter-right absolute bottom-0 right-0 z-10 flex items-center bg-[#171717] text-white" style={enterDelay(700)}>
+          <div className="enter-right absolute bottom-0 right-0 z-10 flex items-center bg-[#171717] text-white" style={enterDelay(600, 500)}>
             <span className="px-5 text-xs font-medium tracking-widest">{String(Math.max(1, activeSlide + 1)).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}</span>
             <button onClick={() => moveSlide(-1)} aria-label={t.projectDetail.previousImage} className="flex h-16 w-16 items-center justify-center border-l border-white/20 text-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white">←</button>
             <button onClick={() => moveSlide(1)} aria-label={t.projectDetail.nextImage} className="flex h-16 w-16 items-center justify-center border-l border-white/20 text-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white">→</button>
