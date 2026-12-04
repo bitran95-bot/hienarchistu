@@ -118,8 +118,42 @@ export default function ServicesPage() {
 
       <SubpageNavigation />
 
-      {/* Minimalist Header */}
-      <header className="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
+      {/* Desktop: toàn bộ màn hình đầu được ghim từ đầu trang; cuộn chuột chỉ làm các lớp trượt,
+          tiêu đề và khung nội dung đứng yên. */}
+      <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
+        <div className="sticky top-0 flex h-screen flex-col pt-[81px]">
+          <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-12">
+            <header className="border-b border-stone-200/60 pb-5 pt-6">
+              <span className="label-caps mb-2 block text-accent-700">{t.servicesPage.step} 01 — 06</span>
+              <RevealHeading as="h1" className="mb-2 text-[44px] leading-[1.04] text-ink xl:text-[52px]">
+                {t.servicesPage.title}
+              </RevealHeading>
+              <p className="max-w-2xl text-base leading-relaxed text-stone-600">{t.servicesPage.subtitle}</p>
+            </header>
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
+              <div ref={stageRef} className="process-stage relative h-full overflow-hidden">
+                <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
+                  <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
+                    className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+                </motion.div>
+              </div>
+              <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
+                <BlueprintCorners />
+                {progressBar(desktopIndex)}
+                <div aria-live="polite">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
+                  </AnimatePresence>
+                </div>
+                <p className="label-caps mt-8 text-stone-400">{t.servicesPage.scrollHint}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile / tablet header */}
+      <header className="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto lg:hidden">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -138,8 +172,8 @@ export default function ServicesPage() {
         </motion.div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-12">
-        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600">
+      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-12 lg:pt-16">
+        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600 lg:mb-0">
           <p>{lang === 'vi' ? 'Từ định hướng kiến trúc, tổ chức không gian đến thiết kế nội thất và hồ sơ kỹ thuật. Phạm vi công việc, sản phẩm bàn giao và tiến độ sẽ được thống nhất theo nhu cầu của từng dự án.' : 'From architectural direction and spatial planning to interiors and technical documentation. Scope, deliverables and schedule are agreed around the needs of each project.'}</p>
         </div>
         {/* Mobile / tablet: ngăn xếp gọn, vuốt ngang để đổi giai đoạn */}
@@ -181,27 +215,6 @@ export default function ServicesPage() {
           </div>
         </div>
 
-        {/* Desktop: cuộn để các lớp lần lượt sáng lên, rê chuột để xem nhanh */}
-        <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
-          <div className="sticky top-[81px] grid h-[calc(100vh-81px)] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12">
-            <div ref={stageRef} className="process-stage relative h-full overflow-hidden">
-              <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
-                <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
-                  className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
-              </motion.div>
-            </div>
-            <div className="blueprint bg-paper p-8 xl:p-10">
-              <BlueprintCorners />
-              {progressBar(desktopIndex)}
-              <div aria-live="polite">
-                <AnimatePresence mode="wait" initial={false}>
-                  {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
-                </AnimatePresence>
-              </div>
-              <p className="label-caps mt-8 text-stone-400">{t.servicesPage.scrollHint}</p>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Minimalist Philosophy Statement (Font chữ ngay ngắn, tối giản) */}
