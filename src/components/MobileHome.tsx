@@ -7,6 +7,7 @@ import { useEscapeKey } from '../hooks';
 import { ImageReveal, RevealHeading } from './ui/EditorialMotion';
 import { ContactModal } from './ui/ContactModal';
 import { RecoveryMessage } from './ui/RecoveryMessage';
+import { BlueprintCorners } from './ui/BlueprintCorners';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { projectPath } from '../utils/projectSlug';
 import { useTranslation } from '../i18n';
@@ -43,7 +44,7 @@ export const MobileHome = memo(function MobileHome() {
   const intro = lang === 'vi' ? settings?.heroDescription || t.mobile.introFallback : t.mobile.introFallback;
 
   return (
-    <div className="min-h-screen bg-[#f1efe7] text-[#1a1a1a] overflow-x-hidden selection:bg-[#d8d3c5] font-sans">
+    <div className="min-h-screen bg-paper text-ink overflow-x-hidden selection:bg-accent-200 font-sans">
 
       {/* ━━━ HERO SECTION ━━━ */}
       <section
@@ -62,7 +63,7 @@ export const MobileHome = memo(function MobileHome() {
           className="flex justify-between items-start mb-16"
         >
           <div className="flex items-start gap-1">
-            <span className="text-[44px] font-extrabold leading-[0.8] tracking-tighter">{day}</span>
+            <span className="font-heading text-[44px] font-semibold leading-[0.8] tabular-nums">{day}</span>
             <span className="text-[11px] font-bold leading-tight uppercase tracking-wide mt-1">
               {month}<br/>
               {year}
@@ -70,7 +71,7 @@ export const MobileHome = memo(function MobileHome() {
           </div>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
-            <button onClick={() => setContactOpen(true)} className="text-xs font-bold uppercase tracking-wider border-b border-[#1a1a1a] pb-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
+            <button onClick={() => setContactOpen(true)} className="text-xs font-bold uppercase tracking-wider border-b border-ink pb-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
               {t.nav.contact} <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -83,7 +84,7 @@ export const MobileHome = memo(function MobileHome() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="mb-10"
         >
-          <RevealHeading as="h1" className="max-w-[250px] text-[48px] sm:text-[56px] font-black leading-[1.05] tracking-tight">Hiên studio</RevealHeading>
+          <RevealHeading as="h1" className="max-w-[250px] text-[52px] sm:text-[60px] leading-[1.04]">Hiên studio</RevealHeading>
         </motion.div>
 
         {/* Quote & Author */}
@@ -95,20 +96,20 @@ export const MobileHome = memo(function MobileHome() {
         >
           <div id="about" className="w-[85%] max-w-[320px] scroll-mt-12">
             <p 
-              className="text-[14px] font-medium leading-[1.7] text-[#1a1a1a]/90 text-justify"
+              className="text-[15px] leading-[1.6] text-ink/85 text-justify"
               style={{ textWrap: 'pretty' }}
             >
               '{intro}'
             </p>
-            <p className="text-[13px] font-bold mt-6 tracking-wide text-left">
+            <p className="label-caps mt-6 text-left text-accent-700">
               {t.mobile.architect}
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button onClick={() => scrollToSection('mobile-projects')} className="rounded-full bg-[#1a1a1a] px-5 py-3 text-xs font-bold text-[#f1efe7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
+            <button onClick={() => scrollToSection('mobile-projects')} className="border border-accent bg-accent px-5 py-3 font-heading text-sm font-semibold uppercase tracking-[0.04em] text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
               {t.mobile.viewProjects} <span aria-hidden="true">↗</span>
             </button>
-            <button onClick={() => setContactOpen(true)} className="rounded-full border border-[#1a1a1a] px-5 py-3 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
+            <button onClick={() => setContactOpen(true)} className="border border-line px-5 py-3 font-heading text-sm font-semibold uppercase tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
               {t.nav.contact}
             </button>
           </div>
@@ -121,23 +122,23 @@ export const MobileHome = memo(function MobileHome() {
           transition={{ duration: 1, delay: 0.8 }}
           className="mt-auto pt-8"
         >
-          <div className="w-16 h-[1.5px] bg-[#1a1a1a]/30 mb-5" />
+          <div className="w-16 h-[1.5px] bg-ink/30 mb-5" />
           <div className="flex justify-between items-end">
             <button 
               onClick={() => scrollToSection('mobile-projects')}
-              className="text-[10px] font-semibold text-[#1a1a1a]/60 leading-tight uppercase tracking-wider text-left hover:opacity-70 transition-opacity"
+              className="text-[10px] font-semibold text-ink/60 leading-tight uppercase tracking-wider text-left hover:opacity-70 transition-opacity"
             >
               {t.mobile.portfolioBy}<br/>
-              <span className="text-[11px] font-bold text-[#1a1a1a] underline decoration-[#1a1a1a]/30 underline-offset-2">Hiên Studio</span>
+              <span className="text-[11px] font-bold text-ink underline decoration-ink/30 underline-offset-2">Hiên Studio</span>
             </button>
             <a 
               href="https://maps.app.goo.gl/tMetdduMktGKcSf76" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-[10px] font-semibold text-[#1a1a1a]/60 leading-tight uppercase tracking-wider text-right hover:opacity-70 transition-opacity"
+              className="text-[10px] font-semibold text-ink/60 leading-tight uppercase tracking-wider text-right hover:opacity-70 transition-opacity"
             >
               {t.mobile.basedIn}<br/>
-              <span className="text-[11px] font-bold text-[#1a1a1a] underline decoration-[#1a1a1a]/30 underline-offset-2">Vietnam</span>
+              <span className="text-[11px] font-bold text-ink underline decoration-ink/30 underline-offset-2">Vietnam</span>
             </a>
           </div>
         </motion.div>
@@ -151,38 +152,38 @@ export const MobileHome = memo(function MobileHome() {
         >
            <button onClick={() => scrollToSection('mobile-projects')} className="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
               <span className="text-[9px] uppercase tracking-[0.2em] font-bold mb-2">{t.mobile.scroll}</span>
-              <div className="w-[1px] h-8 bg-[#1a1a1a] origin-top animate-pulse" />
+              <div className="w-[1px] h-8 bg-ink origin-top animate-pulse" />
            </button>
         </motion.div>
       </section>
 
       {/* ━━━ PROJECTS SECTION ━━━ */}
-      <section id="mobile-projects" className="px-8 py-20 bg-[#ebe6db]">
-        <div className="mb-16 flex items-center">
-          <h2 className="text-[32px] font-black tracking-tight uppercase">{t.nav.projects}</h2>
-          <div className="w-full h-[1.5px] bg-[#1a1a1a] ml-6 opacity-20" />
+      <section id="mobile-projects" className="px-6 py-20 bg-paper">
+        <div className="mb-12">
+          <h2 className="mb-4 text-[36px] leading-[1.05]">{t.nav.projects}</h2>
+          <div className="h-px bg-line" />
         </div>
 
         {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
-          <div className="grid grid-cols-3 gap-3">
-            {[1, 2, 3].map(i => (
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8">
+            {[1, 2, 3, 4].map(i => (
               <div key={i} className="animate-pulse">
-                <div className="aspect-[4/5] bg-[#e0dbd0] mb-2" />
-                <div className="h-3 bg-[#e0dbd0] w-2/3 mb-1" />
-                <div className="h-3 bg-[#e0dbd0] w-1/3" />
+                <div className="aspect-[4/5] bg-stone-200 border border-line mb-3" />
+                <div className="h-3 bg-stone-200 w-2/3 mb-1" />
+                <div className="h-3 bg-stone-200 w-1/3" />
               </div>
             ))}
           </div>
         ) : projects.length === 0 ? (
-          <p className="text-[#1a1a1a]/50 text-sm font-medium">{t.mobile.noProjects}</p>
+          <p className="text-ink/50 text-sm font-medium">{t.mobile.noProjects}</p>
         ) : (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8">
             {projects.map((project, idx) => {
               const imgProps = getResponsiveImageProps({
                 source: project.image,
                 aspectRatio: 4 / 5,
                 baseWidth: 300,
-                sizes: '(max-width: 768px) 33vw, 200px',
+                sizes: '(max-width: 768px) 50vw, 300px',
                 className: 'w-full h-full object-contain',
                 alt: project.name,
                 loading: idx < 6 ? 'eager' : 'lazy'
@@ -200,22 +201,24 @@ export const MobileHome = memo(function MobileHome() {
                     to={projectPath(project)}
                     state={{ returnTo: '/' }}
                     aria-label={`${t.projectDetail.viewDetail}: ${project.name}`}
-                    className="group flex flex-col rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+                    className="group flex flex-col gap-3 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent"
                   >
-                  <ImageReveal className="relative aspect-[4/5] bg-[#e0dbd0] mb-2 overflow-hidden">
-                    {imgProps ? (
-                      <img {...imgProps} />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#1a1a1a]/30 text-[10px] font-medium">
-                        {t.mobile.noImage}
-                      </div>
-                    )}
-                  </ImageReveal>
-                  <div className="flex flex-col">
-                    <h3 className="text-[11px] sm:text-[13px] font-bold leading-tight tracking-tight line-clamp-2">
-                      {project.name}
-                    </h3>
+                  <div className="blueprint project-frame aspect-[4/5]">
+                    <ImageReveal className="h-full w-full overflow-hidden bg-surface">
+                      {imgProps ? (
+                        <img {...imgProps} />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-ink/40 text-[11px] font-medium">
+                          {t.mobile.noImage}
+                        </div>
+                      )}
+                    </ImageReveal>
+                    <BlueprintCorners />
                   </div>
+                  <span className="label-caps text-[11px] text-accent-700 tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
+                  <h3 className="-mt-1 text-[17px] leading-[1.1] line-clamp-2">
+                    {project.name}
+                  </h3>
                   </Link>
                 </motion.div>
               );
@@ -225,9 +228,9 @@ export const MobileHome = memo(function MobileHome() {
       </section>
 
       {/* ━━━ FOOTER ━━━ */}
-      <footer className="px-8 py-16 bg-[#1a1a1a] text-[#f1efe7]">
+      <footer className="px-8 py-16 bg-ink text-paper">
         <div className="mb-12">
-          <h2 className="text-[32px] font-black tracking-tight mb-6">HIÊN<br/>studio</h2>
+          <h2 className="text-[40px] leading-[0.95] mb-6">HIÊN<br/>studio</h2>
           <p className="text-[13px] font-medium text-white/60 max-w-[250px] leading-relaxed">
             {intro.length > 100 ? `${intro.slice(0, 100)}...` : intro}
           </p>

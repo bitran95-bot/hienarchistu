@@ -72,7 +72,7 @@ export default function ServicesPage() {
     <motion.div key={step.id} initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : .3 }} className="py-6">
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
-        <div><p className="mb-2 text-xs uppercase tracking-widest text-stone-500">{t.servicesPage.step} {step.id} / 06</p>
+        <div><p className="label-caps mb-2 text-accent-700">{t.servicesPage.step} {step.id} / 06</p>
           <h2 className="text-2xl font-serif font-bold md:text-4xl">{step.title}</h2></div>
         <p className="text-sm text-stone-600">{t.servicesPage.duration}: <strong>{step.duration}</strong></p>
       </div>
@@ -82,19 +82,19 @@ export default function ServicesPage() {
       </svg>
       <div className="grid gap-6 md:grid-cols-2 md:gap-12">
         {step.details.map(detail => <div key={detail.label}>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-stone-500">{detail.label}</h3>
+          <h3 className="label-caps font-body mb-2 text-accent-700">{detail.label}</h3>
           <p className="text-base leading-relaxed text-stone-700">{detail.text}</p>
         </div>)}
       </div>
       <div className="mt-8 border-t border-stone-200 pt-6">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-stone-500">{t.servicesPage.deliverable}</h3>
+        <h3 className="label-caps font-body mb-2 text-accent-700">{t.servicesPage.deliverable}</h3>
         <p className="font-medium leading-relaxed">{step.deliverable}</p>
       </div>
     </motion.div>
   );
 
   return (
-    <div className="min-h-screen bg-[#fcfbf9] selection:bg-stone-300 text-[#1a1a1a] font-sans">
+    <div className="min-h-screen bg-paper selection:bg-stone-300 text-ink font-sans">
       <Helmet>
         <title>{`${t.servicesPage.title} | Hiên Archi Studio`}</title>
         <meta name="description" content={t.servicesPage.subtitle} />
@@ -120,10 +120,10 @@ export default function ServicesPage() {
           transition={{ duration: 0.6 }}
           className="pb-8 border-b border-stone-200/60"
         >
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-stone-400 block mb-3">
+          <span className="label-caps text-accent-700 block mb-3">
             {t.servicesPage.step} 01 — 06
           </span>
-          <RevealHeading as="h1" className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1a1a1a] mb-4 leading-tight">
+          <RevealHeading as="h1" className="text-[34px] sm:text-[44px] md:text-[64px] text-ink mb-4 leading-[1.04]">
             {t.servicesPage.title}
           </RevealHeading>
           <p className="text-base sm:text-lg text-stone-600 max-w-2xl font-normal leading-relaxed">
@@ -144,8 +144,8 @@ export default function ServicesPage() {
                 requestAnimationFrame(() => document.getElementById(`step-trigger-${step.id}`)?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' }));
               }}
               className="flex w-full scroll-mt-24 items-center gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-amber-700">
-              <span className="text-sm text-stone-500">{step.id}</span>
-              <span className="flex-1 font-serif text-lg">{step.title}</span><span aria-hidden="true">{activeStepIndex === idx ? '−' : '+'}</span>
+              <span className="label-caps text-accent-700 tabular-nums">{step.id}</span>
+              <span className="flex-1 font-heading text-xl font-semibold uppercase tracking-[0.02em]">{step.title}</span><span aria-hidden="true">{activeStepIndex === idx ? '−' : '+'}</span>
             </button>
             <div id={`step-panel-${step.id}`} role="region" aria-labelledby={`step-trigger-${step.id}`} hidden={activeStepIndex !== idx}>
               {activeStepIndex === idx && renderDetails(step)}
@@ -164,9 +164,9 @@ export default function ServicesPage() {
                 (event.currentTarget.parentElement?.children[next] as HTMLElement)?.focus();
               }} className="group relative flex flex-col items-start border-t border-stone-200 py-5 text-left focus-visible:outline-2 focus-visible:outline-amber-700">
               <motion.span aria-hidden="true" className="absolute -top-px left-0 h-px w-full origin-left bg-stone-900" initial={false} animate={{ scaleX: activeStepIndex === idx ? 1 : 0 }} transition={{ duration: reducedMotion ? 0 : .35 }} />
-              <span className="mb-4 font-serif text-xl">{step.id}</span>
+              <span className="label-caps mb-4 text-accent-700 tabular-nums">{step.id}</span>
               <span className="mb-4">{getStepIcon(step.id)}</span>
-              <span className="mb-3 font-serif text-lg font-semibold">{step.title.split('(')[0]}</span>
+              <span className="mb-3 font-heading text-xl font-semibold uppercase leading-[1.1] tracking-[0.02em]">{step.title.split('(')[0]}</span>
               <span className="text-sm leading-relaxed text-stone-600">{step.summary}</span>
             </button>)}
           </div>
@@ -176,18 +176,18 @@ export default function ServicesPage() {
 
       {/* Minimalist Philosophy Statement (Font chữ ngay ngắn, tối giản) */}
       <section className="py-20 px-6 md:px-12 max-w-4xl mx-auto border-t border-stone-200/60 text-center">
-        <h3 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-stone-400 mb-6">
+        <h3 className="label-caps font-body text-accent-700 mb-6">
           {lang === 'vi' ? 'Triết lý đồng hành' : 'Our approach'}
         </h3>
-        <p className="text-xl sm:text-2xl font-sans font-normal text-[#1a1a1a] leading-relaxed max-w-3xl mx-auto">
+        <p className="text-xl sm:text-2xl font-sans font-normal text-ink leading-relaxed max-w-3xl mx-auto">
           {lang === 'vi' ? 'Quy trình thiết kế là hành trình thấu hiểu và kiến tạo không gian sống bền vững, thích ứng với tự nhiên và tôn trọng bản sắc của gia chủ.' : 'Design begins with understanding people: creating lasting spaces that respond to nature and reflect the identity of those who live in them.'}
         </p>
       </section>
 
       {/* Minimalist CTA Section */}
-      <section className="py-20 px-6 md:px-12 bg-[#1a1a1a] text-white text-center">
+      <section className="pt-20 pb-28 md:pb-20 px-6 md:px-12 bg-ink text-white text-center">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-sans font-bold tracking-tight mb-4 leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl tracking-[0.02em] mb-4 leading-tight">
             {t.servicesPage.ctaTitle}
           </h2>
           <p className="text-stone-400 text-base sm:text-lg mb-10 font-sans font-normal leading-relaxed">
@@ -196,13 +196,13 @@ export default function ServicesPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={() => setContactOpen(true)}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white hover:bg-stone-200 text-[#1a1a1a] font-sans font-bold text-sm tracking-wide transition-all duration-300 shadow-md"
+              className="w-full sm:w-auto px-8 py-3.5 bg-paper hover:bg-stone-200 text-ink font-heading font-semibold uppercase text-sm tracking-[0.04em] transition-all duration-300"
             >
               {t.servicesPage.ctaButton}
             </button>
             <Link
               to="/projects"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-transparent hover:bg-white/10 text-white font-sans font-bold text-sm tracking-wide border border-white/20 transition-all duration-300"
+              className="w-full sm:w-auto px-8 py-3.5 bg-transparent hover:bg-white/10 text-white font-heading font-semibold uppercase text-sm tracking-[0.04em] border border-white/20 transition-all duration-300"
             >
               {t.servicesPage.exploreProjects}
             </Link>
@@ -211,7 +211,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-10 px-6 bg-[#121212] border-t border-white/5 text-stone-500 text-center text-xs font-mono">
+      <footer className="py-10 px-6 bg-stone-950 border-t border-white/5 text-stone-500 text-center text-xs">
         <p>© {new Date().getFullYear()} Hiên Archi Studio. All rights reserved.</p>
       </footer>
 
@@ -223,7 +223,7 @@ export default function ServicesPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
-            className="fixed bottom-24 md:bottom-8 right-6 w-11 h-11 bg-[#1a1a1a] text-white rounded-full shadow-lg flex items-center justify-center z-50 hover:bg-stone-800 transition-colors border border-white/10"
+            className="fixed bottom-24 md:bottom-8 right-6 w-11 h-11 bg-ink text-white rounded-full shadow-lg flex items-center justify-center z-50 hover:bg-stone-800 transition-colors border border-white/10"
             title={t.nav.backToTop}
             aria-label={t.nav.backToTop}
           >
