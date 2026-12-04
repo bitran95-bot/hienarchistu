@@ -30,6 +30,41 @@ export default function ServicesPage() {
   const desktopIndex = previewIndex ?? selectedIndex;
   const selectStep = (index: number) => { setSelectedIndex(index); setPreviewIndex(null); };
 
+  // Lăn chuột trong khung quy trình: mỗi nấc lăn chuyển sang giai đoạn kế tiếp / trước đó.
+  const screenRef = useRef<HTMLElement>(null);
+  const selectedRef = useRef(0);
+  useEffect(() => { selectedRef.current = selectedIndex; }, [selectedIndex]);
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    let acc = 0;
+    let lockedUntil = 0;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      // Cho phép cuộn bên trong khung nội dung khi nó còn chỗ để cuộn.
+      const panel = (event.target as HTMLElement).closest<HTMLElement>('[data-process-panel]');
+      if (panel && panel.scrollHeight - panel.clientHeight > 12) { // bỏ qua phần dấu góc nhô ra
+        const atTop = panel.scrollTop <= 0;
+        const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+        if ((event.deltaY < 0 && !atTop) || (event.deltaY > 0 && !atBottom)) return;
+      }
+      const next = selectedRef.current + (event.deltaY > 0 ? 1 : -1);
+      if (next < 0 || next > steps.length - 1) return; // ở hai đầu: để trang cuộn bình thường
+      event.preventDefault();
+      const now = performance.now();
+      if (now < lockedUntil) return;
+      acc += event.deltaY;
+      if (Math.abs(acc) < 40) return;
+      acc = 0;
+      lockedUntil = now + 450;
+      selectedRef.current = next;
+      setSelectedIndex(next);
+      setPreviewIndex(null);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [steps.length]);
+
   // Ngăn xếp co giãn để đủ 6 lớp lọt trong khung, không cắt.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
@@ -98,7 +133,7 @@ export default function ServicesPage() {
       <SubpageNavigation />
 
       {/* Desktop: toàn bộ quy trình lọt trong một màn hình (thiết kế cho 1920×1080) */}
-      <section data-process-screen className="hidden h-[calc(100svh-81px)] min-h-[640px] lg:block">
+      <section ref={screenRef} data-process-screen className="hidden h-[calc(100svh-81px)] min-h-[640px] lg:block">
         <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col px-12">
           <header className="border-b border-stone-200/60 pb-4 pt-5 text-center">
             <RevealHeading as="h1" className="text-[44px] leading-[1.02] text-ink xl:text-[50px]">
@@ -110,7 +145,7 @@ export default function ServicesPage() {
               <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
                 className="block h-auto" style={{ width: stackWidth }} onPreview={setPreviewIndex} onSelect={selectStep} />
             </div>
-            <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
+            <div data-process-panel className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
               <BlueprintCorners />
               {progressBar(desktopIndex)}
               <div aria-live="polite">

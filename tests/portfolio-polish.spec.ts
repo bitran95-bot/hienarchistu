@@ -115,6 +115,14 @@ test('Services desktop process fits one 1920x1080 screen and lights layers on ho
   await layer(3).blur();
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(layer(1)).toHaveAttribute('data-state', 'done');
+  // Lăn chuột chuyển giai đoạn
+  await page.mouse.move(1500, 500);
+  await page.mouse.wheel(0, 120);
+  await expect(layer(4)).toHaveAttribute('data-state', 'active');
+  await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Technical Construction Drawings');
+  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, -120);
+  await expect(layer(3)).toHaveAttribute('data-state', 'active');
 });
 
 test('reduced motion leaves project titles visible and complete', async ({ page }) => {
