@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
 import { Link } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { useTranslation } from '../i18n';
 import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
 import { ContactModal } from '../components/ui/ContactModal';
-import { ProcessStack } from '../components/services/ProcessStack';
+import { ProcessStack, layerCenterY } from '../components/services/ProcessStack';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 
 export default function ServicesPage() {
@@ -35,6 +35,33 @@ export default function ServicesPage() {
     setScrollIndex(Math.min(steps.length - 1, Math.max(0, Math.floor(value * steps.length))));
   });
   const desktopIndex = previewIndex ?? scrollIndex;
+
+  // Cả ngăn xếp trượt theo cuộn: lớp đang xem luôn nằm ở chính giữa khung dính.
+  const stackBoxRef = useRef<HTMLDivElement>(null);
+  const stackBoxHeight = useMotionValue(0);
+  const stackScale = useMotionValue(1);
+  useEffect(() => {
+    const box = stackBoxRef.current;
+    const svg = box?.querySelector('svg');
+    if (!box || !svg) return;
+    const measure = () => {
+      const viewBox = svg.viewBox.baseVal;
+      stackBoxHeight.set(box.clientHeight);
+      if (viewBox.width) stackScale.set(svg.getBoundingClientRect().width / viewBox.width);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [stackBoxHeight, stackScale]);
+  const focusIndex = useTransform(scrollYProgress, value =>
+    Math.min(steps.length - 1, Math.max(0, value * steps.length - 0.5)));
+  const smoothFocus = useSpring(focusIndex, { stiffness: 140, damping: 26, mass: 0.6 });
+  const stackY = useTransform([reducedMotion ? focusIndex : smoothFocus, stackBoxHeight, stackScale], latest => {
+    const [focus, boxHeight, scale] = latest as number[];
+    return boxHeight / 2 - layerCenterY('full', focus) * scale;
+  });
 
   const scrollToStep = (index: number) => {
     const track = scrollTrackRef.current;
@@ -165,8 +192,13 @@ export default function ServicesPage() {
         {/* Desktop: cuộn để các lớp lần lượt sáng lên, rê chuột để xem nhanh */}
         <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
           <div className="sticky top-[81px] grid h-[calc(100vh-81px)] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
-            <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
-              className="h-full max-h-[760px] w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+            <div ref={stackBoxRef} data-process-viewport className="relative h-full overflow-hidden"
+              style={{ maskImage: 'linear-gradient(transparent, #000 14%, #000 86%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, #000 14%, #000 86%, transparent)' }}>
+              <motion.div style={{ y: stackY }} className="absolute inset-x-0 top-0 will-change-transform">
+                <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
+                  className="block h-auto w-full max-w-[680px]" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+              </motion.div>
+            </div>
             <div className="blueprint bg-paper p-8 xl:p-10">
               <BlueprintCorners />
               {progressBar(desktopIndex)}
