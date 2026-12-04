@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => { await installFixtures(page); });
 test('every contact entry offers the form and direct Services loads CMS settings', async ({ page }) => {
   await page.route(sanityQuery, route => route.fulfill({ json: { result: { ...siteData, settings: { ...siteData.settings, instagram: 'https://instagram.com/studio_fixture' } } } }));
   await page.goto('/services');
-  await page.getByRole('button', { name: 'Contact Us Now', exact: true }).click();
+  await page.getByRole('button', { name: 'Contact', exact: true }).filter({ visible: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Contact', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Email', exact: true })).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'studio_fixture' })).toHaveAttribute('href', 'https://instagram.com/studio_fixture');
@@ -111,6 +111,7 @@ test('Services desktop process fits one 1920x1080 screen and lights layers on ho
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Detailed 3D Rendering');
   await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
   await layer(3).blur();
   await expect(layer(3)).toHaveAttribute('data-state', 'active');
   await expect(layer(1)).toHaveAttribute('data-state', 'done');

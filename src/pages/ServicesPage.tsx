@@ -2,11 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
-import { Link } from 'react-router-dom';
 import { useTranslation } from '../i18n';
 import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
-import { ContactModal } from '../components/ui/ContactModal';
 import { ProcessStack } from '../components/services/ProcessStack';
 import { stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
@@ -14,7 +12,6 @@ import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 export default function ServicesPage() {
   const { t, lang } = useTranslation();
   const reducedMotion = useReducedMotion();
-  const [contactOpen, setContactOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -146,8 +143,8 @@ export default function ServicesPage() {
         </motion.div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-12 lg:pt-16">
-        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600 lg:mb-0">
+      <section className="mx-auto max-w-7xl px-6 pb-28 md:px-12 lg:hidden">
+        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600">
           <p>{lang === 'vi' ? 'Từ định hướng kiến trúc, tổ chức không gian đến thiết kế nội thất và hồ sơ kỹ thuật. Phạm vi công việc, sản phẩm bàn giao và tiến độ sẽ được thống nhất theo nhu cầu của từng dự án.' : 'From architectural direction and spatial planning to interiors and technical documentation. Scope, deliverables and schedule are agreed around the needs of each project.'}</p>
         </div>
         {/* Mobile / tablet: ngăn xếp gọn, vuốt ngang để đổi giai đoạn */}
@@ -191,47 +188,6 @@ export default function ServicesPage() {
 
       </section>
 
-      {/* Minimalist Philosophy Statement (Font chữ ngay ngắn, tối giản) */}
-      <section className="py-20 px-6 md:px-12 max-w-4xl mx-auto border-t border-stone-200/60 text-center">
-        <h3 className="label-caps font-body text-accent-700 mb-6">
-          {lang === 'vi' ? 'Triết lý đồng hành' : 'Our approach'}
-        </h3>
-        <p className="text-xl sm:text-2xl font-sans font-normal text-ink leading-relaxed max-w-3xl mx-auto">
-          {lang === 'vi' ? 'Quy trình thiết kế là hành trình thấu hiểu và kiến tạo không gian sống bền vững, thích ứng với tự nhiên và tôn trọng bản sắc của gia chủ.' : 'Design begins with understanding people: creating lasting spaces that respond to nature and reflect the identity of those who live in them.'}
-        </p>
-      </section>
-
-      {/* Minimalist CTA Section */}
-      <section className="pt-20 pb-28 md:pb-20 px-6 md:px-12 bg-ink text-white text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl tracking-[0.02em] mb-4 leading-tight">
-            {t.servicesPage.ctaTitle}
-          </h2>
-          <p className="text-stone-400 text-base sm:text-lg mb-10 font-sans font-normal leading-relaxed">
-            {t.servicesPage.ctaDesc}
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={() => setContactOpen(true)}
-              className="w-full sm:w-auto px-8 py-3.5 bg-paper hover:bg-stone-200 text-ink font-heading font-semibold uppercase text-sm tracking-[0.04em] transition-all duration-300"
-            >
-              {t.servicesPage.ctaButton}
-            </button>
-            <Link
-              to="/projects"
-              className="w-full sm:w-auto px-8 py-3.5 bg-transparent hover:bg-white/10 text-white font-heading font-semibold uppercase text-sm tracking-[0.04em] border border-white/20 transition-all duration-300"
-            >
-              {t.servicesPage.exploreProjects}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-10 px-6 bg-stone-950 border-t border-white/5 text-stone-500 text-center text-xs">
-        <p>© {new Date().getFullYear()} Hiên Archi Studio. All rights reserved.</p>
-      </footer>
-
       {/* Back to top button */}
       <AnimatePresence>
         {showBackToTop && (
@@ -251,10 +207,6 @@ export default function ServicesPage() {
         )}
       </AnimatePresence>
 
-      {/* Contact Modal */}
-      <AnimatePresence>
-        {contactOpen && <ContactModal variant="centered" onClose={() => setContactOpen(false)} />}
-      </AnimatePresence>
     </div>
   );
 }
