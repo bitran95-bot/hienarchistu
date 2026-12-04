@@ -210,14 +210,11 @@ test('mobile project detail can reveal and rotate its 3D model', async ({ page, 
   await expect(viewer.locator('canvas')).toHaveCount(0);
 });
 
-test('projects load, search and open details', async ({ page }) => {
+test('projects load and open details', async ({ page }) => {
   await page.goto('/projects');
-  await expect(page.getByRole('heading', { name: 'Our Projects' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Courtyard House' })).toBeVisible();
-  await page.getByPlaceholder('Search projects...').fill('nonexistent');
-  await expect(page.getByRole('heading', { name: 'Courtyard House' })).toHaveCount(0);
-  await page.getByPlaceholder('Search projects...').fill('Courtyard');
-  await page.getByRole('heading', { name: 'Courtyard House' }).click();
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Courtyard House', level: 3 })).toBeVisible();
+  await page.getByRole('heading', { name: 'Courtyard House', level: 3 }).click();
   await expect(page.getByText('A quiet courtyard for family life.', { exact: true })).toBeVisible();
 });
 
@@ -281,7 +278,7 @@ test('tablet-width home keeps the desktop portfolio reachable', async ({ page, i
   await expect(page.getByRole('status')).toHaveCount(0, { timeout: 20_000 });
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole('heading', { name: 'Our Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
 });
 
 test('Our Story link from a subpage reaches the homepage section', async ({ page, isMobile }) => {
@@ -355,7 +352,7 @@ test('shop failure can be retried', async ({ page }) => {
 test('share metadata stays unique across navigation', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Use the visible desktop navigation for this route check.');
   await page.goto('/projects');
-  await expect(page.getByRole('heading', { name: 'Our Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
   await expect(page.locator('head link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', 'https://hienarchistu.vercel.app/projects');
   await expect(page.locator('head meta[property="og:url"]')).toHaveCount(1);

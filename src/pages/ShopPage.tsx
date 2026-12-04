@@ -11,7 +11,7 @@ import { getResponsiveImageProps } from '../utils/image';
 
 import type { Product, ProductCategory } from '../types';
 import { SubpageNavigation } from '../components/SubpageNavigation';
-import { ProjectCardSkeleton } from '../components/ui';
+import { BlueprintCorners, ProjectCardSkeleton } from '../components/ui';
 import { useEscapeKey } from '../hooks';
 
 // ===== PRODUCT CARD =====
@@ -36,13 +36,13 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
-      whileHover={{ y: -6 }}
       transition={{ duration: 0.3 }}
-      className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer border border-stone-100"
+      className="group cursor-pointer flex flex-col gap-4"
       onClick={() => onSelect(product)}
     >
       {/* Image */}
-      <div className="relative aspect-[3/2] bg-stone-100 overflow-hidden">
+      <div className="blueprint project-frame relative aspect-[3/2] bg-surface">
+        <div className="absolute inset-0 overflow-hidden">
         {imgProps ? (
           <img {...imgProps} />
         ) : (
@@ -50,35 +50,37 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
           </div>
         )}
+        </div>
+        <BlueprintCorners />
         {/* Badge */}
         <div className="absolute top-3 left-3">
-          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+          <span className={`px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] ${
             product.category === 'revit-family' 
-              ? 'bg-amber-100 text-amber-800' 
-              : 'bg-blue-100 text-blue-800'
+              ? 'bg-accent-100 text-accent-800' 
+              : 'bg-stone-100 text-stone-800'
           }`}>
             {product.category === 'revit-family' ? t.shop.filterFamily : t.shop.filterTemplate}
           </span>
         </div>
         {hasDiscount && (
-          <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+          <div className="absolute top-3 right-3 bg-ink text-paper px-2 py-1 text-xs font-bold">
             -{Math.round((1 - product.salePrice! / product.price) * 100)}%
           </div>
         )}
         {product.featured && (
-          <div className="absolute bottom-3 left-3 bg-amber-700 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+          <div className="absolute bottom-3 left-3 bg-accent text-paper px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center gap-1">
             {t.shop.featured}
           </div>
         )}
       </div>
       
       {/* Info */}
-      <div className="p-5">
-        <h3 className="font-heading font-bold text-[#2a2a2a] text-lg leading-tight mb-2 group-hover:text-amber-700 transition-colors line-clamp-2">
+      <div>
+        <h3 className="text-ink text-[22px] leading-[1.1] mb-2 group-hover:text-accent-700 transition-colors line-clamp-2">
           {product.name}
         </h3>
         {product.description && (
-          <p className="text-sm text-stone-500 mb-3 line-clamp-2">{product.description}</p>
+          <p className="text-[15px] leading-[1.55] text-ink/80 mb-3 line-clamp-2">{product.description}</p>
         )}
         {product.compatibility && (
           <p className="text-xs text-stone-400 mb-3">📋 {product.compatibility}</p>
@@ -89,7 +91,7 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
               <span className="text-lg font-bold text-green-600">{t.shop.free}</span>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-xl font-bold text-[#2a2a2a]">{displayPrice.toLocaleString('vi-VN')}₫</span>
+                <span className="text-xl font-bold text-ink">{displayPrice.toLocaleString('vi-VN')}₫</span>
                 {hasDiscount && (
                   <span className="text-sm text-stone-400 line-through">{product.price.toLocaleString('vi-VN')}₫</span>
                 )}
@@ -100,12 +102,12 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
+              className="border border-accent bg-accent hover:bg-accent-600 text-paper px-4 py-2 font-heading text-sm font-semibold uppercase tracking-[0.04em] transition-colors"
             >
               {product.price === 0 ? t.shop.download : t.shop.buy}
             </motion.div>
           ) : (
-            <span className="bg-stone-200 text-stone-500 px-4 py-2 rounded-xl text-sm font-semibold">
+            <span className="border border-stone-300 bg-stone-100 text-stone-500 px-4 py-2 font-heading text-sm font-semibold uppercase tracking-[0.04em]">
               {t.shop.comingSoon}
             </span>
           )}
@@ -169,7 +171,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
               {product.category === 'revit-family' ? t.shop.filterFamily : t.shop.filterTemplate}
             </span>
 
-            <h2 className="font-heading font-bold text-2xl md:text-3xl text-[#2a2a2a] mb-4 tracking-tight">{product.name}</h2>
+            <h2 className="font-heading font-bold text-2xl md:text-3xl text-ink mb-4 tracking-tight">{product.name}</h2>
 
             {product.description && (
               <p className="text-stone-600 leading-relaxed mb-6 whitespace-pre-wrap">{product.description}</p>
@@ -190,7 +192,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
                   <span className="text-2xl font-bold text-green-600">{t.shop.free}</span>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl font-bold text-[#2a2a2a]">{displayPrice.toLocaleString('vi-VN')}₫</span>
+                    <span className="text-3xl font-bold text-ink">{displayPrice.toLocaleString('vi-VN')}₫</span>
                     {hasDiscount && (
                       <span className="text-lg text-stone-400 line-through">{product.price.toLocaleString('vi-VN')}₫</span>
                     )}
@@ -339,7 +341,7 @@ export default function ShopPage() {
         <meta name="twitter:image" content={OG_IMAGE_URL} />
       </Helmet>
 
-      <div className="min-h-screen bg-[#fdfbf7]">
+      <div className="min-h-screen bg-paper">
         <SubpageNavigation />
 
         {/* HERO */}
@@ -350,7 +352,7 @@ export default function ShopPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="font-heading font-bold text-4xl md:text-6xl text-[#2a2a2a] tracking-tight mb-4"
+              className="text-[34px] sm:text-[44px] md:text-[72px] leading-[1.04] text-ink mb-4"
             >
               {t.shop.heroTitle} <span className="text-amber-700">{t.shop.heroHighlight}</span>
             </motion.h1>
@@ -358,7 +360,7 @@ export default function ShopPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-lg md:text-xl text-stone-500 max-w-2xl mx-auto"
+              className="text-[17px] leading-[1.55] text-ink/80 max-w-[58ch] mx-auto"
             >
               {t.shop.heroSubtitle}
             </motion.p>
@@ -366,16 +368,16 @@ export default function ShopPage() {
         </section>
 
         {/* FILTER BAR */}
-        <div className="sticky top-[65px] z-40 bg-[#fdfbf7]/90 backdrop-blur-lg border-b border-stone-200/30">
+        <div className="sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30">
           <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.value}
                 onClick={() => setActiveCategory(cat.value)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-all ${
                   activeCategory === cat.value
-                    ? 'bg-amber-700 text-white shadow-lg shadow-amber-700/20'
-                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                    ? 'bg-accent text-paper border border-accent'
+                    : 'text-stone-700 hover:bg-ink/[0.07] border border-line'
                 }`}
               >
                 <span>{cat.icon}</span> {cat.label}
@@ -390,9 +392,9 @@ export default function ShopPage() {
         {/* PRODUCT GRID */}
         <main className="max-w-7xl mx-auto px-4 md:px-8 py-10">
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="bg-white rounded-2xl overflow-hidden p-3">
+                <div key={i}>
                   <ProjectCardSkeleton />
                 </div>
               ))}
@@ -416,7 +418,7 @@ export default function ShopPage() {
               <p className="text-stone-400">{t.shop.emptyText}</p>
             </div>
           ) : (
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
               <AnimatePresence mode="popLayout">
                 {filtered.map((product) => (
                   <ProductCard key={product._id} product={product} onSelect={setSelectedProduct} />

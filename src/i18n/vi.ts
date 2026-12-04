@@ -32,6 +32,8 @@ export interface Translations {
   projectDetail: { generalInfo: string; story: string; video: string; noImage: string; viewDetail: string; zoomIn: string; gallery: string; detailHeader: string; viewInProjects: string; copyLink: string; linkCopied: string; copyMediaLink: string; mediaLinkCopied: string; modelOf: string; modelUnavailable: string; loadingModel: string; rotateModel: string; rotateModelMobile: string; viewModel: string; viewPhotos: string; previousImage: string; nextImage: string };
   servicesPage: {
     title: string;
+    /** Tiêu đề ngắn trên màn hình quy trình (desktop). */
+    stackTitle: string;
     subtitle: string;
     step: string;
     duration: string;
@@ -40,6 +42,10 @@ export interface Translations {
     ctaDesc: string;
     ctaButton: string;
     exploreProjects: string;
+    scrollHint: string;
+    swipeHint: string;
+    prevStep: string;
+    nextStep: string;
     steps: Array<{
       id: string;
       title: string;
@@ -181,6 +187,7 @@ const vi: Translations = {
   },
   servicesPage: {
     title: 'QUY TRÌNH THIẾT KẾ KIẾN TRÚC & NỘI THẤT',
+    stackTitle: 'Quy trình thiết kế',
     subtitle: 'Lộ trình chuyên nghiệp từng bước hiện thực hóa không gian sống của bạn.',
     step: 'Giai đoạn',
     duration: 'Thời gian',
@@ -189,6 +196,10 @@ const vi: Translations = {
     ctaDesc: 'Hãy cùng chúng tôi bắt đầu câu chuyện kiến trúc cho riêng bạn.',
     ctaButton: 'Liên hệ tư vấn ngay',
     exploreProjects: 'Khám phá dự án thực tế',
+    scrollHint: 'Cuộn hoặc rê chuột lên từng lớp để xem từng giai đoạn',
+    swipeHint: 'Vuốt sang trái / phải để xem từng giai đoạn',
+    prevStep: 'Giai đoạn trước',
+    nextStep: 'Giai đoạn sau',
     steps: [
       {
         id: '01',

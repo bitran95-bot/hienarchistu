@@ -35,9 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#fdfbf7] px-6 text-center">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-paper px-6 text-center">
           <div className="max-w-md">
-            <h2 className="text-2xl font-heading font-bold text-[#2a2a2a] mb-4">
+            <h2 className="text-2xl font-heading font-bold text-ink mb-4">
               Đã xảy ra lỗi hiển thị
             </h2>
             <p className="text-stone-500 mb-6 leading-relaxed">

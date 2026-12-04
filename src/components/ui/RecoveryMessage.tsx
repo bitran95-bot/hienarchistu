@@ -10,8 +10,8 @@ export function RecoveryMessage({ onRetry, scene = false, fullScreen = false }: 
   const vi = lang === 'vi';
   return (
     <div role="alert" className={fullScreen
-      ? 'fixed inset-0 z-[60] flex items-center justify-center bg-[#fdfbf7] p-6 text-center'
-      : 'rounded-2xl bg-[#fdfbf7] px-6 py-12 text-center'}>
+      ? 'fixed inset-0 z-[60] flex items-center justify-center bg-paper p-6 text-center'
+      : 'rounded-2xl bg-paper px-6 py-12 text-center'}>
       <div className="mx-auto max-w-md space-y-5">
         <h2 className="text-2xl font-heading text-stone-800">
           {scene

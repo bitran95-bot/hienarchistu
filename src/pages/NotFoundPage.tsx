@@ -14,7 +14,7 @@ export default function NotFoundPage() {
         <meta name="robots" content="noindex" />
       </Helmet>
 
-      <div className="min-h-screen bg-[#fdfbf7] flex flex-col items-center justify-center px-6 text-center"
+      <div className="min-h-screen bg-paper flex flex-col items-center justify-center px-6 text-center"
            style={{ backgroundImage: 'radial-gradient(#d5d5d5 1px, transparent 1px)', backgroundSize: '40px 40px' }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -25,10 +25,10 @@ export default function NotFoundPage() {
           <h1 className="text-[120px] md:text-[180px] font-heading font-bold text-stone-200 leading-none select-none">
             404
           </h1>
-          <h2 className="text-2xl md:text-3xl font-heading font-bold text-[#2a2a2a] -mt-4 mb-4">
+          <h2 className="text-2xl md:text-3xl font-heading font-bold text-ink -mt-4 mb-4">
             {isVi ? 'Trang không tồn tại' : 'Page not found'}
           </h2>
-          <p className="text-stone-500 font-serif italic mb-8 leading-relaxed">
+          <p className="text-stone-500 font-body italic mb-8 leading-relaxed">
             {isVi 
               ? 'Trang bạn tìm kiếm có thể đã được di chuyển hoặc không còn tồn tại.'
               : 'The page you\'re looking for may have been moved or no longer exists.'}
@@ -36,13 +36,13 @@ export default function NotFoundPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link 
               to="/"
-              className="bg-[#2a2a2a] hover:bg-amber-700 text-white px-8 py-3 rounded-xl font-semibold transition-colors"
+              className="bg-ink hover:bg-amber-700 text-white px-8 py-3 rounded-xl font-semibold transition-colors"
             >
               {isVi ? '← Về trang chủ' : '← Back to home'}
             </Link>
             <Link 
               to="/projects"
-              className="bg-white hover:bg-stone-100 text-[#2a2a2a] px-8 py-3 rounded-xl font-semibold transition-colors border border-stone-200"
+              className="bg-white hover:bg-stone-100 text-ink px-8 py-3 rounded-xl font-semibold transition-colors border border-stone-200"
             >
               {isVi ? 'Xem Dự Án' : 'View Projects'}
             </Link>

@@ -30,7 +30,7 @@ export const Skeleton = memo(function Skeleton({
 export const ProjectCardSkeleton = memo(function ProjectCardSkeleton() {
   return (
     <div className="flex flex-col space-y-3">
-      <Skeleton className="w-full aspect-[4/3] rounded-2xl" />
+      <Skeleton className="w-full aspect-[4/3] rounded-none" />
       <Skeleton variant="text" className="w-3/4 h-6" />
       <Skeleton variant="text" className="w-1/2 h-4" />
     </div>

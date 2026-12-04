@@ -74,8 +74,8 @@ export default defineConfig({
         name: 'Hiên Archi Studio',
         short_name: 'Hiên Archi',
         description: 'Studio thiết kế kiến trúc và nội thất',
-        theme_color: '#fdfbf7',
-        background_color: '#fdfbf7',
+        theme_color: '#f2f2f3',
+        background_color: '#f2f2f3',
         display: 'standalone',
         orientation: 'portrait-primary',
         icons: [
