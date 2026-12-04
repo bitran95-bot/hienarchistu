@@ -11,6 +11,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // Paid sales are closed until checkout prices come from the CMS on the server.
+  if (process.env.PAID_CHECKOUT_ENABLED !== 'true') {
+    return res.status(503).json({ error: 'Checkout is not available yet' });
+  }
+
   try {
     const { productId, productName, price, currency = 'vnd' } = req.body;
 
