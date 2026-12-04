@@ -229,3 +229,8 @@ body.dark-mode #about-section p {
 }
 .process-stack--compact .process-layer:not(.process-layer--active) .process-layer__icon,
 .process-stack--compact .process-layer:not(.process-layer--active) .process-layer__num { opacity: 0; }
+/* Mép trên/dưới của khung ngăn xếp mờ dần khi các lớp trượt qua */
+.process-stage {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+}

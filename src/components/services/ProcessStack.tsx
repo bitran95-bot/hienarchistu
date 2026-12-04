@@ -7,18 +7,7 @@ import type { KeyboardEvent } from 'react';
 
 export type StackStep = { id: string; title: string; duration: string };
 
-type Variant = 'full' | 'compact';
-
-const SIZE = 200; // cạnh hình vuông (đơn vị cục bộ)
-const HW = SIZE * 0.866; // nửa chiều rộng hình thoi trên màn hình
-const HH = SIZE / 2; // nửa chiều cao hình thoi
-const THICK = 12; // độ dày lớp
-const CX = 460;
-
-const LAYOUT: Record<Variant, { gap: number; lift: number }> = {
-  full: { gap: 96, lift: 48 },
-  compact: { gap: 38, lift: 84 },
-};
+import { CX, HH, HW, LAYOUT, SIZE, THICK, type Variant } from './stackGeometry';
 
 // Icon nét mảnh trong ô 24×24, sẽ được "đặt nằm" lên mặt lớp bằng phép chiếu isometric.
 const ICONS: Record<string, React.ReactNode> = {
