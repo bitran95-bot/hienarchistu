@@ -123,12 +123,10 @@ export default function ServicesPage() {
       <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
         <div className="sticky top-0 flex h-screen flex-col pt-[81px]">
           <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-12">
-            <header className="border-b border-stone-200/60 pb-5 pt-6">
-              <span className="label-caps mb-2 block text-process-700">{t.servicesPage.step} 01 — 06</span>
-              <RevealHeading as="h1" className="mb-2 text-[44px] leading-[1.04] text-ink xl:text-[52px]">
-                {t.servicesPage.title}
+            <header className="border-b border-stone-200/60 pb-5 pt-6 text-center">
+              <RevealHeading as="h1" className="text-[50px] leading-[1.02] text-ink">
+                {t.servicesPage.stackTitle}
               </RevealHeading>
-              <p className="max-w-2xl text-base leading-relaxed text-stone-600">{t.servicesPage.subtitle}</p>
             </header>
             <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
               <div ref={stageRef} className="relative h-full">
@@ -162,7 +160,6 @@ export default function ServicesPage() {
                     {renderDetails(steps[desktopIndex], 'desktop-step-detail')}
                   </AnimatePresence>
                 </div>
-                <p className="label-caps mt-8 text-stone-400">{t.servicesPage.scrollHint}</p>
               </div>
             </div>
           </div>

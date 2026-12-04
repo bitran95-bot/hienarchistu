@@ -122,6 +122,7 @@ const en: Translations = {
   },
   servicesPage: {
     title: 'Architectural & Interior Design Process',
+    stackTitle: 'Design process',
     subtitle: 'A professional step-by-step roadmap to bring your living space to life.',
     step: 'Phase',
     duration: 'Duration',
