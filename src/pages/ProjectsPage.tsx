@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
@@ -35,7 +35,6 @@ export default function ProjectsPage() {
   const fullscreenImage = expandedMedia?.locationKey === location.key ? expandedMedia.image : null;
   const [mediaDirection, setMediaDirection] = useState(1);
   const [pdfPageInfo, setPdfPageInfo] = useState<{ projectId: string; count: number } | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const isMobile = useIsMobile();
@@ -61,16 +60,37 @@ export default function ProjectsPage() {
 
 
 
-  // Filter projects by search
-  const filteredProjects = useMemo(() => {
-    if (!searchQuery.trim()) return projects;
-    const q = searchQuery.toLowerCase();
-    return projects.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      (p.generalInfo || '').toLowerCase().includes(q) ||
-      (p.content || '').toLowerCase().includes(q)
-    );
-  }, [projects, searchQuery]);
+  // Khung trưng bày: mỗi "trang" là một hàng 3 dự án
+  const reduceMotion = useReducedMotion();
+  const isDesktop = !useIsMobile(1024);
+  const showcase = viewMode === 'grid';
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [currentRow, setCurrentRow] = useState(0);
+  const [hoveredId, setActiveProjectId] = useState<string | null>(null);
+  const rows = useMemo(() => {
+    const out: Project[][] = [];
+    for (let i = 0; i < projects.length; i += 3) out.push(projects.slice(i, i + 3));
+    return out;
+  }, [projects]);
+  const rowCount = rows.length;
+  const activateProject = useCallback((project: Project) => setActiveProjectId(project._id), []);
+  const activeProject = projects.find(project => project._id === hoveredId) || rows[currentRow]?.[0] || null;
+  const updateRow = () => {
+    const el = scrollerRef.current;
+    if (!el || !el.clientHeight) return;
+    const row = Math.round(el.scrollTop / el.clientHeight);
+    if (row !== currentRow) { setCurrentRow(row); setActiveProjectId(null); }
+  };
+  // Lăn chuột ở bất kỳ đâu ngoài khung cũng đẩy khung sang hàng kế tiếp.
+  const wheelLock = useRef(0);
+  const forwardWheel = (event: React.WheelEvent) => {
+    const el = scrollerRef.current;
+    if (!el || el.contains(event.target as Node) || Math.abs(event.deltaY) < 4) return;
+    const now = Date.now();
+    if (now - wheelLock.current < 650) return;
+    wheelLock.current = now;
+    el.scrollBy({ top: Math.sign(event.deltaY) * el.clientHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   // Project images (shared hook)
   const projectImages = useProjectImages(selectedProject);
@@ -146,51 +166,76 @@ export default function ProjectsPage() {
         <meta name="twitter:image" content={metaImage} />
       </Helmet>
 
+      <div className={showcase ? 'lg:flex lg:h-[100dvh] lg:flex-col lg:overflow-hidden' : ''}>
       <SubpageNavigation />
 
-      {/* Hero Section */}
-      <section className="pt-16 md:pt-24 pb-12 md:pb-20 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start md:gap-12 mb-10 md:mb-14">
-            <div className="flex items-start gap-2 md:gap-3">
-              <RevealHeading as="h1" className="max-w-[12ch] text-[40px] sm:text-[56px] md:text-[88px] lg:text-[104px] leading-[0.95] text-ink">
-                {t.projectsPage.title}
-              </RevealHeading>
-              {isDataLoaded && projects.length > 0 && (
-                <sup className="mt-1 md:mt-3 font-heading text-lg md:text-2xl font-medium tabular-nums text-ink/70" aria-label={`${projects.length} ${t.nav.projects}`}>
-                  ({projects.length})
-                </sup>
-              )}
-            </div>
-            <p className="text-[17px] md:text-[19px] leading-[1.45] text-ink/85 md:pt-4">
-              {t.projectsPage.subtitle}
-            </p>
+      <main
+        onWheel={showcase && isDesktop ? forwardWheel : undefined}
+        className={`px-4 md:px-8 ${showcase ? 'lg:min-h-0 lg:flex-1' : ''}`}
+      >
+        <div className={`mx-auto grid max-w-[1600px] grid-cols-1 pt-10 pb-24 md:pt-14 lg:grid-cols-12 lg:gap-x-8 lg:pt-10 ${showcase ? 'lg:h-full lg:grid-rows-[auto_minmax(0,1fr)] lg:pb-8' : ''}`}>
+          {/* Tiêu đề lớn + số dự án */}
+          <div className="flex items-start gap-2 md:gap-3 lg:col-span-7">
+            <RevealHeading as="h1" className="text-[64px] leading-[0.9] text-ink sm:text-[88px] lg:text-[clamp(96px,9vw,152px)]">
+              {t.nav.projects}
+            </RevealHeading>
+            {isDataLoaded && projects.length > 0 && (
+              <sup className="mt-1 font-heading text-lg font-medium tabular-nums text-ink/70 md:mt-3 md:text-2xl" aria-label={`${projects.length} ${t.nav.projects}`}>
+                ({projects.length})
+              </sup>
+            )}
           </div>
 
-          {/* Search + View Toggle */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="flex flex-col sm:flex-row items-center gap-3 max-w-xl sm:ml-auto"
-          >
-            <div className="relative flex-1 w-full">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-              </svg>
-              <input
-                type="text"
-                placeholder={t.projectsPage.searchPlaceholder}
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-none border border-line bg-surface text-sm text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 transition"
-              />
-            </div>
+          {/* Câu giới thiệu + mô tả dự án đang trỏ chuột (góc trên bên phải) */}
+          <div className="mt-6 lg:col-span-4 lg:col-start-9 lg:mt-3">
+            <p className="text-[17px] leading-[1.45] text-ink/85 md:text-[19px]">
+              {t.projectsPage.subtitle}
+            </p>
+            {showcase && (
+              <div className="relative mt-6 hidden min-h-[11rem] border-t border-line pt-5 lg:block" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  {activeProject && (
+                    <motion.div
+                      key={activeProject._id}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <span className="label-caps block text-[11px] text-accent-700 tabular-nums">
+                        {String(projects.indexOf(activeProject) + 1).padStart(2, '0')}
+                      </span>
+                      <p className="mt-1.5 font-heading text-[26px] font-semibold uppercase leading-[1.05] tracking-[0.02em] text-ink">{activeProject.name}</p>
+                      {activeProject.generalInfo && (
+                        <p className="mt-2 text-[15px] leading-[1.55] text-ink/80 line-clamp-4">{activeProject.generalInfo}</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(event) => openProject(activeProject, event.currentTarget)}
+                        className="motion-link mt-3 font-heading text-[13px] font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-700"
+                      >
+                        <span>{t.projectDetail.viewDetail} →</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+
+          {/* Góc dưới bên trái: vị trí đang xem + chuyển Lưới/Danh sách */}
+          <div className="mt-8 flex items-center justify-between gap-4 lg:col-span-2 lg:row-start-2 lg:mt-8 lg:flex-col lg:items-start lg:justify-end">
+            {showcase && rowCount > 1 && (
+              <span className="label-caps hidden text-[12px] tabular-nums text-ink/60 lg:block">
+                {String(currentRow * 3 + 1).padStart(2, '0')}–{String(Math.min(currentRow * 3 + 3, projects.length)).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+              </span>
+            )}
             <div className="flex items-center border border-line">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-2.5 transition-colors ${viewMode === 'grid' ? 'bg-amber-700 text-white' : 'text-stone-400 hover:text-stone-600'}`}
                 title="Lưới"
+                aria-pressed={viewMode === 'grid'}
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
                   <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
@@ -201,6 +246,7 @@ export default function ProjectsPage() {
                 onClick={() => setViewMode('list')}
                 className={`p-2.5 border-l border-line transition-colors ${viewMode === 'list' ? 'bg-amber-700 text-white' : 'text-stone-400 hover:text-stone-600'}`}
                 title="Danh sách"
+                aria-pressed={viewMode === 'list'}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
@@ -208,55 +254,56 @@ export default function ProjectsPage() {
                 </svg>
               </button>
             </div>
-          </motion.div>
+          </div>
 
-          {searchQuery && (
-            <p className="text-sm text-stone-500 mt-3 sm:text-right">
-              {filteredProjects.length} kết quả cho &ldquo;<strong className="text-stone-600">{searchQuery}</strong>&rdquo;
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* Projects Grid / List */}
-      <section className="pb-24 px-4 md:px-8 min-h-[50vh]">
-        <div className="max-w-7xl mx-auto">
+          {/* Khung trưng bày: luôn 3 dự án, chỉ nội dung bên trong trượt */}
+          <section className="mt-8 min-h-0 lg:col-span-9 lg:col-start-3 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
           {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
-            <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
-              {[1,2,3,4,5,6].map(i => (
-                <div key={i} className="p-0">
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {[1,2,3].map(i => (
+                <div key={i}>
                   <ProjectCardSkeleton />
                 </div>
               ))}
             </div>
-          ) : filteredProjects.length === 0 ? (
+          ) : projects.length === 0 ? (
             <div className="text-center py-24">
-              <div className="text-5xl mb-4">🏡</div>
-              <h3 className="text-xl font-heading font-bold text-stone-400 mb-2">
-                {projects.length === 0 ? t.projectsPage.noProjects : t.projectsPage.noMatch}
-              </h3>
-              {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="mt-4 text-sm text-amber-700 underline">{t.projectsPage.clearSearch}</button>
-              )}
+              <h3 className="text-xl text-stone-500 mb-2">{t.projectsPage.noProjects}</h3>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
-              {filteredProjects.map((project, idx) => (
-                <ProjectTile
-                  key={`${project._id}-${searchQuery}`}
-                  project={project}
-                  index={idx}
-                  onOpen={openProject}
-                  viewLabel={t.projectDetail.viewDetail}
-                  noImageLabel={t.projectDetail.noImage}
-                />
+            <div
+              ref={scrollerRef}
+              onScroll={updateRow}
+              className="lg:h-full lg:snap-y lg:snap-mandatory lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {rows.map((row, rowIndex) => (
+                <motion.div
+                  key={rowIndex}
+                  initial={reduceMotion ? false : 'hidden'}
+                  whileInView="show"
+                  viewport={{ root: isDesktop ? scrollerRef : undefined, amount: isDesktop ? 0.55 : 0.15, once: !isDesktop }}
+                  className="mb-14 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:mb-0 lg:h-full lg:snap-start lg:grid-cols-3 lg:gap-x-8 lg:pt-3 lg:pb-3"
+                >
+                  {row.map((project, col) => (
+                    <ProjectTile
+                      key={project._id}
+                      project={project}
+                      index={rowIndex * 3 + col}
+                      onOpen={openProject}
+                      onActivate={activateProject}
+                      active={showcase && isDesktop && activeProject?._id === project._id}
+                      viewLabel={t.projectDetail.viewDetail}
+                      noImageLabel={t.projectDetail.noImage}
+                    />
+                  ))}
+                </motion.div>
               ))}
             </div>
           ) : (
             /* List view */
             <motion.div layout className="flex flex-col divide-y divide-line border-y border-line">
               <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project, idx) => {
+              {projects.map((project, idx) => {
                 const imgProps = getResponsiveImageProps({
                   source: project.image, aspectRatio: 4/3, baseWidth: 300,
                   sizes: '120px',
@@ -299,8 +346,10 @@ export default function ProjectsPage() {
               </AnimatePresence>
             </motion.div>
           )}
+          </section>
         </div>
-      </section>
+      </main>
+      </div>
 
       {/* Back to Top */}
       <AnimatePresence>

@@ -26,7 +26,7 @@ test('homepage content and contact are usable before CMS responds', async ({ pag
     if (!isMobile) {
       await page.getByRole('link', { name: 'Projects', exact: true }).click();
       await expect(page).toHaveURL(/\/projects$/);
-      await expect(page.getByRole('heading', { name: 'Our Projects' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
     }
   } finally {
     release();
