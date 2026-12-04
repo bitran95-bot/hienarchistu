@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, useScroll, useMotionValueEvent, useTransform } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
 import { Link } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { SubpageNavigation } from '../components/SubpageNavigation';
 import { RevealHeading } from '../components/ui/EditorialMotion';
 import { ContactModal } from '../components/ui/ContactModal';
 import { ProcessStack } from '../components/services/ProcessStack';
+import { stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
 
 export default function ServicesPage() {
@@ -35,6 +36,24 @@ export default function ServicesPage() {
     setScrollIndex(Math.min(steps.length - 1, Math.max(0, Math.floor(value * steps.length))));
   });
   const desktopIndex = previewIndex ?? scrollIndex;
+
+  // Cả ngăn xếp trượt theo tiến độ cuộn để lớp đang xem luôn nằm giữa khung nhìn.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStage({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const metrics = stackMetrics('full', steps.length);
+  const stackWidth = Math.min(stage.w, 640);
+  const stackScale = stackWidth / metrics.width;
+  const stackY = useTransform(scrollYProgress, value => {
+    const focus = Math.min(steps.length - 1, Math.max(0, value * steps.length - 0.5));
+    return stage.h / 2 - (metrics.cy0 + focus * metrics.gap) * stackScale;
+  });
 
   const scrollToStep = (index: number) => {
     const track = scrollTrackRef.current;
@@ -164,9 +183,13 @@ export default function ServicesPage() {
 
         {/* Desktop: cuộn để các lớp lần lượt sáng lên, rê chuột để xem nhanh */}
         <div ref={scrollTrackRef} data-process-track className="relative hidden lg:block" style={{ height: `${100 + (steps.length - 1) * 55}vh` }}>
-          <div className="sticky top-[81px] grid h-[calc(100vh-81px)] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 py-6">
-            <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
-              className="h-full max-h-[760px] w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+          <div className="sticky top-[81px] grid h-[calc(100vh-81px)] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12">
+            <div ref={stageRef} className="process-stage relative h-full overflow-hidden">
+              <motion.div className="absolute left-0 top-0" style={{ y: stackY, width: stackWidth }}>
+                <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
+                  className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
+              </motion.div>
+            </div>
             <div className="blueprint bg-paper p-8 xl:p-10">
               <BlueprintCorners />
               {progressBar(desktopIndex)}
