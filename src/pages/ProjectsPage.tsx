@@ -176,7 +176,7 @@ export default function ProjectsPage() {
         <div className={`mx-auto grid max-w-[1600px] grid-cols-1 pt-10 pb-24 md:pt-14 lg:grid-cols-12 lg:gap-x-8 lg:pt-10 ${showcase ? 'lg:h-full lg:grid-rows-[auto_minmax(0,1fr)] lg:pb-8' : ''}`}>
           {/* Tiêu đề lớn + số dự án */}
           <div className="flex items-start gap-2 md:gap-3 lg:col-span-7">
-            <RevealHeading as="h1" className="text-[64px] font-bold leading-[0.9] text-ink sm:text-[96px] lg:text-[clamp(104px,11.3vw,163px)]">
+            <RevealHeading as="h1" className="text-[52px] font-bold leading-[0.9] text-ink sm:text-[96px] lg:text-[clamp(104px,11.3vw,163px)]">
               {t.nav.projects}
             </RevealHeading>
             {isDataLoaded && projects.length > 0 && (
