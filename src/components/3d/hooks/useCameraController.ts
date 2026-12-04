@@ -16,7 +16,9 @@ export function useCameraController(
   const camTargetPosRef = useRef(new THREE.Vector3());
   const lookTargetRef = useRef(new THREE.Vector3());
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    // Làm mượt theo thời gian thực (không phụ thuộc 60/120/144 Hz); tương đương lerp 0.08 ở 60 fps.
+    const follow = 1 - Math.exp(-5 * Math.min(delta, 0.1));
     const s = scroll.offset; // 0 to 1
 
     // 1. Chuyển động Camera (Cinematic Camera)
@@ -61,14 +63,14 @@ export function useCameraController(
        camTargetPosRef.current.set(targetX - 2.0, -3.2 + targetY_grid, 4.5);
        lookTargetRef.current.set(targetX, -3.8 + targetY_grid, 0);
 
-       state.camera.position.lerp(camTargetPosRef.current, 0.08);
-       currentLookAt.current.lerp(lookTargetRef.current, 0.08);
+       state.camera.position.lerp(camTargetPosRef.current, follow);
+       currentLookAt.current.lerp(lookTargetRef.current, follow);
     } else {
        camTargetPosRef.current.set(camX, camY, camZ);
        lookTargetRef.current.set(lookX, lookY, 0);
 
-       state.camera.position.lerp(camTargetPosRef.current, 0.08);
-       currentLookAt.current.lerp(lookTargetRef.current, 0.08);
+       state.camera.position.lerp(camTargetPosRef.current, follow);
+       currentLookAt.current.lerp(lookTargetRef.current, follow);
     }
     
     state.camera.lookAt(currentLookAt.current);

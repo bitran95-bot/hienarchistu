@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 
 /**
  * Ngăn xếp isometric: mỗi giai đoạn là một lớp vuông nằm nghiêng, icon vẽ phẳng
- * trên mặt lớp. Lớp đang chọn sáng màu xanh thép, các lớp phía trên nhấc lên để lộ nó.
+ * trên mặt lớp. Lớp đang chọn sáng màu đỏ, các lớp phía trên nhấc lên để lộ nó.
  */
 
 export type StackStep = { id: string; title: string; duration: string };

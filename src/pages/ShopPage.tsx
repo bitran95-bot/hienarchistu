@@ -13,6 +13,7 @@ import type { Product, ProductCategory } from '../types';
 import { SubpageNavigation } from '../components/SubpageNavigation';
 import { BlueprintCorners, ProjectCardSkeleton } from '../components/ui';
 import { useEscapeKey } from '../hooks';
+import { enterDelay } from '../utils/enter';
 
 // ===== PRODUCT CARD =====
 function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Product) => void }) {
@@ -160,7 +161,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
           {/* Info side */}
           <div className="md:w-1/2 p-8 md:p-10 flex flex-col">
             <span className={`self-start px-3 py-1 rounded-full text-xs font-semibold mb-4 ${
-              product.category === 'revit-family' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+              product.category === 'revit-family' ? 'bg-accent-100 text-accent-800' : 'bg-stone-100 text-stone-800'
             }`}>
               {product.category === 'revit-family' ? t.shop.filterFamily : t.shop.filterTemplate}
             </span>
@@ -362,7 +363,7 @@ export default function ShopPage() {
         </section>
 
         {/* FILTER BAR */}
-        <div className="sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30">
+        <div className="enter-fade sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30" style={enterDelay(250)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             {CATEGORIES.map((cat) => (
               <button
@@ -423,7 +424,7 @@ export default function ShopPage() {
         </main>
 
         {/* FOOTER */}
-        <footer className="border-t border-stone-200/50 bg-white/50 py-12">
+        <footer className="enter-fade border-t border-stone-200/50 bg-white/50 py-12" style={enterDelay(500)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="font-heading font-bold text-stone-300 text-lg">HIÊN studio</div>
             <p className="text-sm text-stone-400">{t.shop.footerCopy(new Date().getFullYear())}</p>

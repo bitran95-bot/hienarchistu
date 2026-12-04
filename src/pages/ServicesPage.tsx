@@ -8,6 +8,7 @@ import { RevealHeading } from '../components/ui/EditorialMotion';
 import { ProcessStack } from '../components/services/ProcessStack';
 import { stackMetrics } from '../components/services/stackGeometry';
 import { BlueprintCorners } from '../components/ui/BlueprintCorners';
+import { enterDelay } from '../utils/enter';
 
 export default function ServicesPage() {
   const { t, lang } = useTranslation();
@@ -141,11 +142,11 @@ export default function ServicesPage() {
             </RevealHeading>
           </header>
           <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-12 py-6">
-            <div ref={stageRef} className="flex h-full min-h-0 items-center justify-center">
+            <div ref={stageRef} className="enter-up flex h-full min-h-0 items-center justify-center" style={enterDelay(180)}>
               <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
                 className="block h-auto" style={{ width: stackWidth }} onPreview={setPreviewIndex} onSelect={selectStep} />
             </div>
-            <div data-process-panel className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
+            <div data-process-panel className="enter-right blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10" style={enterDelay(320)}>
               <BlueprintCorners />
               {progressBar(desktopIndex)}
               <div aria-live="polite">
@@ -179,12 +180,12 @@ export default function ServicesPage() {
       </header>
 
       <section className="mx-auto max-w-7xl px-6 pb-28 md:px-12 lg:hidden">
-        <div className="mb-10 max-w-3xl text-base leading-relaxed text-stone-600">
+        <div className="enter-up mb-10 max-w-3xl text-base leading-relaxed text-stone-600" style={enterDelay(250)}>
           <p>{lang === 'vi' ? 'Từ định hướng kiến trúc, tổ chức không gian đến thiết kế nội thất và hồ sơ kỹ thuật. Phạm vi công việc, sản phẩm bàn giao và tiến độ sẽ được thống nhất theo nhu cầu của từng dự án.' : 'From architectural direction and spatial planning to interiors and technical documentation. Scope, deliverables and schedule are agreed around the needs of each project.'}</p>
         </div>
         {/* Mobile / tablet: ngăn xếp gọn, vuốt ngang để đổi giai đoạn */}
         <div className="lg:hidden">
-          <div className="relative mx-auto max-w-[280px] touch-pan-y select-none"
+          <div className="enter-up relative mx-auto max-w-[280px] touch-pan-y select-none" style={enterDelay(350)}
             onTouchStart={event => { const p = event.touches[0]; touchStart.current = { x: p.clientX, y: p.clientY }; }}
             onTouchEnd={event => {
               const start = touchStart.current;

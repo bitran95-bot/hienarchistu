@@ -5,7 +5,7 @@ export function InlineLoadingIndicator({ label, className = '' }: { label?: stri
   const { t } = useTranslation();
   return (
     <div role="status" aria-label={label || t.projectDetail.loadingModel} className={`pointer-events-none flex items-center justify-center ${className}`}>
-      <span aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#94bce3]/30 border-t-[#416180]" />
+      <span aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#e27b7e]/30 border-t-[#a82b2f]" />
     </div>
   );
 }

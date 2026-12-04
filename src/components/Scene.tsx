@@ -4,6 +4,7 @@ import { ScrollControls, useScroll, Environment, ContactShadows, Sparkles, Perfo
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 
 import { useStore } from '../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { LoadingSpinner, ModelUnavailable } from './3d/LoadingSpinner';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SplineModel } from './3d/SplineModel';
@@ -29,7 +30,15 @@ const ABOUT_SCROLL_TARGET = 0.66;
 function SceneContents() {
   const reducedMotion = useReducedMotion();
   const { gl } = useThree();
-  const { modalOpen, activeProject, projects, isDataLoaded, isDarkMode, toggleDarkMode } = useStore();
+  // Chọn đúng các trường cần dùng để cảnh 3D không render lại khi phần khác của store đổi.
+  const { modalOpen, activeProject, projects, isDataLoaded, isDarkMode, toggleDarkMode } = useStore(useShallow(state => ({
+    modalOpen: state.modalOpen,
+    activeProject: state.activeProject,
+    projects: state.projects,
+    isDataLoaded: state.isDataLoaded,
+    isDarkMode: state.isDarkMode,
+    toggleDarkMode: state.toggleDarkMode,
+  })));
   const scroll = useScroll();
   const { hash } = useLocation();
   const [perfQuality, setPerfQuality] = useState<'high' | 'low'>('high');
