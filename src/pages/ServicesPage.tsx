@@ -95,7 +95,7 @@ export default function ServicesPage() {
   const progressBar = (active: number) => (
     <div className="mb-8 flex gap-1.5" aria-hidden="true">
       {steps.map((step, i) => <span key={step.id}
-        className={`h-[3px] flex-1 transition-colors duration-300 motion-reduce:transition-none ${i < active ? 'bg-ink/60' : i === active ? 'bg-process' : 'bg-ink/10'}`} />)}
+        className={`h-[3px] flex-1 transition-colors duration-300 motion-reduce:transition-none ${i < active ? 'bg-ink/60' : i === active ? 'bg-process' : 'bg-ink/15'}`} />)}
     </div>
   );
 
@@ -137,19 +137,19 @@ export default function ServicesPage() {
                       className="block h-auto w-full" onPreview={setPreviewIndex} onSelect={scrollToStep} />
                   </motion.div>
                 </div>
-                <div aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 flex -translate-y-1/2 items-center"
-                  style={{ width: (CX - HW - 4) * stackScale }}>
-                  <div className="flex-1 text-right">
+                <div aria-hidden="true" className="pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center"
+                  style={{ right: `calc(100% - ${(CX - HW - 4) * stackScale}px)` }}>
+                  <div className="whitespace-nowrap text-right">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.div key={steps[desktopIndex].id} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : .25 }}>
                         <p className="label-caps text-process-700">{t.servicesPage.step} {steps[desktopIndex].id}</p>
-                        <p className="ml-auto max-w-[11ch] font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
+                        <p className="ml-auto max-w-[13ch] whitespace-normal font-heading text-2xl font-semibold uppercase leading-[1.05] tracking-[0.02em] xl:text-[28px]">{steps[desktopIndex].duration}</p>
                       </motion.div>
                     </AnimatePresence>
                   </div>
-                  <span className="ml-4 h-px w-24 border-t border-dashed border-process" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-process" />
+                  <span className="ml-4 h-px w-16 shrink-0 border-t border-dashed border-process xl:w-24" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-process" />
                 </div>
               </div>
               <div className="blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10">
