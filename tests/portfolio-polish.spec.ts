@@ -69,20 +69,49 @@ test('PDF can be enlarged, panned, reset and navigated without breaking its URL'
   await expect(page).toHaveURL(/media=pdf-2$/);
 });
 
-test('Services details open immediately under the selected mobile step', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Accordion is the compact layout.');
+test('Services mobile stack changes phase from tabs and horizontal swipes', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Swipeable stack is the compact layout.');
   await page.goto('/services');
-  const trigger = page.getByRole('button', { name: /02 Concept Design/ });
-  await trigger.click();
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  const panel = page.getByRole('region', { name: /02 Concept Design/ });
-  await expect(panel).toBeVisible();
-  // The click smooth-scrolls the trigger into view, so two separate boundingBox()
-  // calls can straddle a scroll frame. Read both rects in the same frame and poll.
-  await expect.poll(() => trigger.evaluate(el => {
-    const panelEl = document.getElementById(el.getAttribute('aria-controls')!)!;
-    return Math.abs(panelEl.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
-  })).toBeLessThan(3);
+  const tab = page.getByRole('tab', { name: /02 Concept Design/ });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Concept Design');
+  const stack = page.locator('svg.process-stack--compact');
+  await stack.scrollIntoViewIfNeeded();
+  const swipe = (fromX: number, toX: number) => stack.evaluate((svg, [a, b]) => {
+    const box = svg.getBoundingClientRect();
+    const host = svg.parentElement!;
+    const y = box.top + box.height / 2;
+    const touch = (x: number) => new Touch({ identifier: 1, target: host, clientX: box.left + x, clientY: y });
+    host.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(a)], changedTouches: [touch(a)] }));
+    host.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch(b)] }));
+  }, [fromX, toX]);
+  await swipe(220, 60);
+  await expect(page.getByRole('tab', { name: /03 Design Contract Signing/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Design Contract Signing');
+  await swipe(60, 220);
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+});
+
+test('Services desktop layers light up while scrolling and on hover', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Scroll-driven stack is the desktop layout.');
+  await page.goto('/services');
+  const detail = page.locator('#desktop-step-detail');
+  const layer = (i: number) => page.locator(`svg.process-stack--full [data-layer="${i}"]`);
+  await expect(layer(0)).toHaveAttribute('data-state', 'active');
+  await layer(3).hover();
+  await expect(layer(3)).toHaveAttribute('data-state', 'active');
+  await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Detailed 3D Rendering');
+  await page.mouse.move(5, 5);
+  await page.evaluate(() => {
+    const track = document.querySelector<HTMLElement>('[data-process-track]')!;
+    const rect = track.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + rect.top + (rect.height - window.innerHeight) * (4.5 / 6));
+  });
+  await expect(layer(4)).toHaveAttribute('data-state', 'active');
+  await expect(layer(2)).toHaveAttribute('data-state', 'done');
+  await expect(detail.getByRole('heading', { level: 2 })).toHaveText('Technical Construction Drawings');
 });
 
 test('reduced motion leaves project titles visible and complete', async ({ page }) => {
