@@ -137,16 +137,16 @@ export default function ServicesPage() {
       <section ref={screenRef} data-process-screen className="hidden h-[calc(100svh-81px)] min-h-[640px] lg:block">
         <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col px-12">
           <header className="border-b border-stone-200/60 pb-4 pt-5 text-center">
-            <RevealHeading as="h1" className="text-[44px] leading-[1.02] text-ink xl:text-[50px]">
+            <RevealHeading as="h1" style={enterDelay(100, 800)} className="text-[44px] leading-[1.02] text-ink xl:text-[50px]">
               {t.servicesPage.stackTitle}
             </RevealHeading>
           </header>
           <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-12 py-6">
-            <div ref={stageRef} className="enter-up flex h-full min-h-0 items-center justify-center" style={enterDelay(180)}>
+            <div ref={stageRef} className="enter-up flex h-full min-h-0 items-center justify-center" style={enterDelay(250, 700)}>
               <ProcessStack steps={stackSteps} active={desktopIndex} variant="full" stepLabel={t.servicesPage.step}
                 className="block h-auto" style={{ width: stackWidth }} onPreview={setPreviewIndex} onSelect={selectStep} />
             </div>
-            <div data-process-panel className="enter-right blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10" style={enterDelay(320)}>
+            <div data-process-panel className="enter-left blueprint max-h-full overflow-y-auto bg-paper p-8 xl:p-10" style={enterDelay(400, 700)}>
               <BlueprintCorners />
               {progressBar(desktopIndex)}
               <div aria-live="polite">

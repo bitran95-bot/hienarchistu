@@ -21,7 +21,8 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
   noImageLabel: string;
 }) {
   const reduced = useReducedMotion();
-  const delay = (index % 3) * 0.28;
+  // Hàng đầu chờ 250ms sau khi trang mở; 3 ô lệch nhau 280ms (Site Tuner).
+  const delay = (index < 3 ? 0.25 : 0) + (index % 3) * 0.28;
   const number = String(index + 1).padStart(2, '0');
   const imgProps = getResponsiveImageProps({
     source: project.image, aspectRatio: 4 / 5, baseWidth: 800,

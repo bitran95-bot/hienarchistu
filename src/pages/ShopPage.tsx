@@ -16,7 +16,7 @@ import { useEscapeKey } from '../hooks';
 import { enterDelay } from '../utils/enter';
 
 // ===== PRODUCT CARD =====
-function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Product) => void }) {
+function ProductCard({ product, index, onSelect }: { product: Product; index: number; onSelect: (p: Product) => void }) {
   const { t } = useTranslation();
   const hasDiscount = product.salePrice && product.salePrice < product.price;
   const displayPrice = hasDiscount ? product.salePrice! : product.price;
@@ -34,10 +34,11 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: (p: Pr
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, y: 20, transition: { duration: 0.3 } }}
+      // Lưới sản phẩm: bắt đầu sau 500ms, mỗi thẻ lệch 120ms (Site Tuner).
+      transition={{ default: { duration: 0.75, delay: 0.5 + index * 0.12, ease: [0.22, 1, 0.36, 1] }, layout: { duration: 0.3 } }}
       className="group cursor-pointer flex flex-col gap-4"
       onClick={() => onSelect(product)}
     >
@@ -343,27 +344,23 @@ export default function ShopPage() {
         <section className="relative overflow-hidden py-16 md:py-24">
           <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-transparent to-stone-50 opacity-70" />
           <div className="relative max-w-7xl mx-auto px-4 md:px-8 text-center">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-[34px] sm:text-[44px] md:text-[72px] leading-[1.04] text-ink mb-4"
+            <h1
+              style={enterDelay(100, 900)}
+              className="enter-mask text-[34px] sm:text-[44px] md:text-[72px] leading-[1.04] text-ink mb-4"
             >
               {t.shop.heroTitle} <span className="text-amber-700">{t.shop.heroHighlight}</span>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-[17px] leading-[1.55] text-ink/80 max-w-[58ch] mx-auto"
+            </h1>
+            <p
+              style={enterDelay(300, 700)}
+              className="enter-up text-[17px] leading-[1.55] text-ink/80 max-w-[58ch] mx-auto"
             >
               {t.shop.heroSubtitle}
-            </motion.p>
+            </p>
           </div>
         </section>
 
         {/* FILTER BAR */}
-        <div className="enter-fade sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30" style={enterDelay(250)}>
+        <div className="enter-fade sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30" style={enterDelay(450, 500)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             {CATEGORIES.map((cat) => (
               <button
@@ -415,8 +412,8 @@ export default function ShopPage() {
           ) : (
             <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
               <AnimatePresence mode="popLayout">
-                {filtered.map((product) => (
-                  <ProductCard key={product._id} product={product} onSelect={setSelectedProduct} />
+                {filtered.map((product, index) => (
+                  <ProductCard key={product._id} product={product} index={index} onSelect={setSelectedProduct} />
                 ))}
               </AnimatePresence>
             </motion.div>
@@ -424,7 +421,7 @@ export default function ShopPage() {
         </main>
 
         {/* FOOTER */}
-        <footer className="enter-fade border-t border-stone-200/50 bg-white/50 py-12" style={enterDelay(500)}>
+        <footer className="enter-fade border-t border-stone-200/50 bg-white/50 py-12" style={enterDelay(600, 500)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="font-heading font-bold text-stone-300 text-lg">HIÊN studio</div>
             <p className="text-sm text-stone-400">{t.shop.footerCopy(new Date().getFullYear())}</p>
