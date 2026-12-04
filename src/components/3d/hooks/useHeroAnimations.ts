@@ -33,7 +33,7 @@ export function useHeroAnimations() {
     // Progress Bar
     if (!progressBarRef.current) progressBarRef.current = document.getElementById('scroll-progress-bar');
     const progressBar = progressBarRef.current;
-    if (progressBar) progressBar.style.width = `${s * 100}%`;
+    if (progressBar) progressBar.style.transform = `scaleX(${s})`;
 
     // --- Animate Main Logo ---
     if (!logoRef.current) logoRef.current = document.getElementById('main-logo');
@@ -52,9 +52,8 @@ export function useHeroAnimations() {
       const currentLeft = THREE.MathUtils.lerp(startLeft, endLeft, easeT);
       const scale = THREE.MathUtils.lerp(1, isMobile ? 0.3 : 0.15, easeT);
       
-      logo.style.top = `${currentTop}px`;
-      logo.style.left = `${currentLeft}px`;
-      logo.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      // Chỉ đổi transform (chạy trên compositor), không đổi top/left gây tính lại layout mỗi khung hình.
+      logo.style.transform = `translate3d(${currentLeft}px, ${currentTop}px, 0) translate(-50%, -50%) scale(${scale})`;
     }
 
     // --- Fade out Hero Description ---

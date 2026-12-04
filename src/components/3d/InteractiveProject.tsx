@@ -28,13 +28,16 @@ export function InteractiveProject({ children, position, index }: InteractivePro
     startY: 0,
     hasDragged: false
   });
-  const [dragRotY, setDragRotY] = useState(0);
-  const [dragRotX, setDragRotX] = useState(0);
+  // Góc kéo giữ trong ref: kéo xoay không render lại React ở mỗi lần di chuột.
+  const dragRot = useRef({ x: 0, y: 0 });
 
   const scroll = useScroll();
   const lastScroll = useRef(scroll ? scroll.offset : 0);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const ease = 1 - Math.exp(-6.3 * dt); // ≈ lerp 0.1 ở 60 fps
+    const grab = 1 - Math.exp(-96 * dt);  // ≈ lerp 0.8 ở 60 fps
     if (scroll && Math.abs(scroll.offset - lastScroll.current) > 0.0001) {
        if (hovered) {
           setHovered(false);
@@ -48,24 +51,24 @@ export function InteractiveProject({ children, position, index }: InteractivePro
     if (!group.current) return;
     // Tăng kích thước hiển thị lên 1.5 lần
     const targetScale = hovered && !reducedMotion ? 1.95 : 1.8;
-    group.current.scale.setScalar(THREE.MathUtils.lerp(group.current.scale.x, targetScale, 0.1));
+    group.current.scale.setScalar(THREE.MathUtils.lerp(group.current.scale.x, targetScale, ease));
     
     // Nổi lên nhẹ khi hover, và nổi cao hơn khi đang kéo xoay để không bị lẹm vào kệ
     const targetY = dragState.current.isDragging ? 0.8 : (hovered && !reducedMotion ? 0.2 : 0);
-    group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, 0.1);
+    group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, ease);
 
     if (dragState.current.isDragging) {
       // Khi đang drag, quay sát với tay (tăng lerp từ 0.2 lên 0.8 để xóa độ trễ)
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, dragRotY, 0.8);
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, dragRotX, 0.8);
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, dragRot.current.y, grab);
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, dragRot.current.x, grab);
     } else if (hovered && !reducedMotion) {
       // Khi hover (không drag), tự động lắc lư nhẹ
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, Math.sin(state.clock.elapsedTime * 1.5) * 0.05, 0.1);
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0, 0.1);
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, Math.sin(state.clock.elapsedTime * 1.5) * 0.05, ease);
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0, ease);
     } else {
       // Khi bình thường, trả về 0
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, 0, 0.1);
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0, 0.1);
+      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, 0, ease);
+      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0, ease);
     }
   });
 
@@ -120,12 +123,12 @@ export function InteractiveProject({ children, position, index }: InteractivePro
                  // Ngang: mở rộng giới hạn lên 60 độ (Math.PI / 3), tốc độ xoay x2 để khớp với ngón tay
                  let newRotY = deltaX * 0.01;
                  newRotY = THREE.MathUtils.clamp(newRotY, -Math.PI / 3, Math.PI / 3);
-                 setDragRotY(newRotY);
+                 dragRot.current.y = newRotY;
 
                  // Dọc: mở rộng góc ngửa
                  let newRotX = deltaY * 0.01;
                  newRotX = THREE.MathUtils.clamp(newRotX, -Math.PI / 6, Math.PI / 4);
-                 setDragRotX(newRotX);
+                 dragRot.current.x = newRotX;
               }
            }
         }}
@@ -136,15 +139,13 @@ export function InteractiveProject({ children, position, index }: InteractivePro
              (e.target as Element).releasePointerCapture(e.pointerId);
            }
            dragState.current.isDragging = false;
-           setDragRotY(0);
-           setDragRotX(0);
+           dragRot.current = { x: 0, y: 0 };
            document.body.style.cursor = hovered ? 'pointer' : 'auto';
         }}
         onPointerCancel={() => {
            if (isMobile) return;
            dragState.current.isDragging = false;
-           setDragRotY(0);
-           setDragRotX(0);
+           dragRot.current = { x: 0, y: 0 };
            document.body.style.cursor = hovered ? 'pointer' : 'auto';
         }}
         onPointerOver={(e) => { 
