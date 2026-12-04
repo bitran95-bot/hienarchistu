@@ -17,10 +17,11 @@ import { SubpageNavigation } from '../components/SubpageNavigation';
 import { DesktopProjectViewer } from '../components/DesktopProjectViewer';
 import { ProjectModelPanel } from '../components/ProjectModelPanel';
 import { ProjectShareLink } from '../components/ProjectShareLink';
-import { RevealHeading, ImageReveal, MediaTransition } from '../components/ui/EditorialMotion';
+import { RevealHeading, MediaTransition } from '../components/ui/EditorialMotion';
+import { ProjectTile } from '../components/ProjectTile';
 import { ProjectContact } from '../components/ProjectContact';
 import { RecoveryMessage } from '../components/ui/RecoveryMessage';
-import { BlueprintCorners, FullscreenImageOverlay, ProjectCardSkeleton } from '../components/ui';
+import { FullscreenImageOverlay, ProjectCardSkeleton } from '../components/ui';
 const PdfPageMedia = lazy(() => import('../components/PdfPageMedia'));
 
 export default function ProjectsPage() {
@@ -148,21 +149,30 @@ export default function ProjectsPage() {
       <SubpageNavigation />
 
       {/* Hero Section */}
-      <section className="pt-20 pb-14 px-4">
-        <div className="max-w-7xl mx-auto text-center">
-          <RevealHeading as="h1" className="text-[34px] sm:text-[44px] md:text-[64px] leading-[1.04] text-ink mb-4">
-            {t.projectsPage.title}
-          </RevealHeading>
-          <p className="text-[17px] leading-[1.55] text-ink/80 max-w-[58ch] mx-auto mb-8">
-            {t.projectsPage.subtitle}
-          </p>
+      <section className="pt-16 md:pt-24 pb-12 md:pb-20 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start md:gap-12 mb-10 md:mb-14">
+            <div className="flex items-start gap-2 md:gap-3">
+              <RevealHeading as="h1" className="max-w-[12ch] text-[40px] sm:text-[56px] md:text-[88px] lg:text-[104px] leading-[0.95] text-ink">
+                {t.projectsPage.title}
+              </RevealHeading>
+              {isDataLoaded && projects.length > 0 && (
+                <sup className="mt-1 md:mt-3 font-heading text-lg md:text-2xl font-medium tabular-nums text-ink/70" aria-label={`${projects.length} ${t.nav.projects}`}>
+                  ({projects.length})
+                </sup>
+              )}
+            </div>
+            <p className="text-[17px] md:text-[19px] leading-[1.45] text-ink/85 md:pt-4">
+              {t.projectsPage.subtitle}
+            </p>
+          </div>
 
           {/* Search + View Toggle */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto"
+            className="flex flex-col sm:flex-row items-center gap-3 max-w-xl sm:ml-auto"
           >
             <div className="relative flex-1 w-full">
               <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -201,7 +211,7 @@ export default function ProjectsPage() {
           </motion.div>
 
           {searchQuery && (
-            <p className="text-sm text-stone-400 mt-3">
+            <p className="text-sm text-stone-500 mt-3 sm:text-right">
               {filteredProjects.length} kết quả cho &ldquo;<strong className="text-stone-600">{searchQuery}</strong>&rdquo;
             </p>
           )}
@@ -209,7 +219,7 @@ export default function ProjectsPage() {
       </section>
 
       {/* Projects Grid / List */}
-      <section className="pb-24 px-4 min-h-[50vh]">
+      <section className="pb-24 px-4 md:px-8 min-h-[50vh]">
         <div className="max-w-7xl mx-auto">
           {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
             <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
@@ -230,52 +240,18 @@ export default function ProjectsPage() {
               )}
             </div>
           ) : viewMode === 'grid' ? (
-            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
-              <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project, idx) => {
-                const imgProps = getResponsiveImageProps({
-                  source: project.image, aspectRatio: 4/3, baseWidth: 800,
-                  sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
-                  className: 'w-full h-full object-contain',
-                  alt: project.name, loading: 'lazy'
-                });
-                return (
-                  <motion.div
-                    key={project._id}
-                    layout
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: idx * 0.04 }}
-                    className="group cursor-pointer flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${t.projectDetail.viewDetail}: ${project.name}`}
-                    onClick={(event) => openProject(project, event.currentTarget)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        openProject(project, event.currentTarget);
-                      }
-                    }}
-                  >
-                    <div className="blueprint project-frame aspect-[4/3]">
-                      <ImageReveal className="h-full w-full overflow-hidden bg-surface">
-                        {imgProps ? <img {...imgProps} /> : <div className="w-full h-full flex items-center justify-center text-stone-400">{t.projectDetail.noImage}</div>}
-                      </ImageReveal>
-                      <BlueprintCorners />
-                    </div>
-                    <div className="label-caps text-accent-700 tabular-nums">{String(idx + 1).padStart(2, '0')} · {t.nav.projects}</div>
-                    <h3 className="text-[26px] leading-[1.1] text-ink group-hover:text-accent-700 transition-colors">{project.name}</h3>
-                    {project.generalInfo && <p className="text-[15px] leading-[1.55] text-ink/80 line-clamp-3">{project.generalInfo}</p>}
-                    <div className="mt-auto flex justify-end">
-                      <span className="motion-link px-1 py-1 font-heading text-sm font-semibold uppercase tracking-[0.04em] text-accent group-hover:bg-accent/10"><span>{t.projectDetail.viewDetail} →</span></span>
-                    </div>
-                  </motion.div>
-                );
-              })}
-              </AnimatePresence>
-            </motion.div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
+              {filteredProjects.map((project, idx) => (
+                <ProjectTile
+                  key={`${project._id}-${searchQuery}`}
+                  project={project}
+                  index={idx}
+                  onOpen={openProject}
+                  viewLabel={t.projectDetail.viewDetail}
+                  noImageLabel={t.projectDetail.noImage}
+                />
+              ))}
+            </div>
           ) : (
             /* List view */
             <motion.div layout className="flex flex-col divide-y divide-line border-y border-line">
