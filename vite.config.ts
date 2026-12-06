@@ -12,7 +12,7 @@ export default defineConfig({
     },
     react(),
     VitePWA({
-      // Apply updates on the next visit instead of reloading an unfinished form.
+      // Updates apply once no form is being filled in (see src/main.tsx).
       registerType: 'prompt',
       injectRegister: false,
       workbox: {

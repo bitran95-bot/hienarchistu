@@ -134,7 +134,33 @@ function AnimatedRoutes() {
 document.head.querySelectorAll('[data-static-seo]').forEach(element => element.remove());
 
 // Register after load; optional 3D/PDF assets are fetched only when needed.
-if (import.meta.env.PROD) window.addEventListener('load', () => registerSW({ immediate: true }), { once: true });
+// Bản deploy mới phải chờ service worker cũ cho tới khi mọi tab đóng, nên khách quay lại vẫn chạy
+// bản cũ và bản cũ gọi tới file JS (cảnh 3D) đã bị xoá ở bản mới. Chuyển sang bản mới ngay khi không
+// ai đang gõ dở form; nếu đang gõ thì chờ tới lúc tab bị ẩn.
+const hasUnsavedInput = () => Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'))
+  .some(field => field.type !== 'hidden' && field.type !== 'checkbox' && field.type !== 'radio' && field.value.trim() !== '');
+if (import.meta.env.PROD) window.addEventListener('load', () => {
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      if (!hasUnsavedInput()) return void updateSW(true);
+      const applyWhenHidden = () => {
+        if (document.visibilityState === 'hidden' && !hasUnsavedInput()) void updateSW(true);
+      };
+      document.addEventListener('visibilitychange', applyWhenHidden);
+    },
+  });
+}, { once: true });
+
+// Một file JS tải sau (ví dụ cảnh 3D) không còn trên máy chủ: trang đang chạy bản cũ. Tải lại một lần
+// để lấy bản mới thay vì hiện "Không thể tải không gian 3D".
+window.addEventListener('vite:preloadError', event => {
+  const key = 'hien-stale-reload';
+  if (sessionStorage.getItem(key)) return;
+  event.preventDefault();
+  sessionStorage.setItem(key, '1');
+  void navigator.serviceWorker?.getRegistration().then(reg => reg?.update()).finally(() => location.reload());
+});
 startAnalytics();
 startKeepPhrases();
 
