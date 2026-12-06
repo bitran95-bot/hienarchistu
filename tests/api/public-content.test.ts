@@ -17,7 +17,9 @@ describe('public content API', () => {
   beforeEach(() => { sanityFetch.mockReset().mockResolvedValue({ projects: [], settings: null }); });
 
   it('only accepts the two fixed public queries', async () => {
-    expect((await invoke('site')).status).toHaveBeenCalledWith(200);
+    const ok = await invoke('site');
+    expect(ok.status).toHaveBeenCalledWith(200);
+    expect(ok.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('s-maxage=60'));
     expect((await invoke('products')).status).toHaveBeenCalledWith(200);
     expect(sanityFetch).toHaveBeenCalledTimes(2);
     expect(sanityFetch.mock.calls[0][0]).toContain('_type == "project"');
