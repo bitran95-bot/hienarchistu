@@ -134,7 +134,23 @@ function AnimatedRoutes() {
 document.head.querySelectorAll('[data-static-seo]').forEach(element => element.remove());
 
 // Register after load; optional 3D/PDF assets are fetched only when needed.
-if (import.meta.env.PROD) window.addEventListener('load', () => registerSW({ immediate: true }), { once: true });
+// A new deploy waits behind the old service worker until every tab is closed,
+// so visitors kept seeing the previous design. Switch to the new version as
+// soon as nobody is filling in a form, otherwise when the tab is hidden.
+const hasUnsavedInput = () => Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'))
+  .some(field => field.type !== 'hidden' && field.type !== 'checkbox' && field.type !== 'radio' && field.value.trim() !== '');
+if (import.meta.env.PROD) window.addEventListener('load', () => {
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      if (!hasUnsavedInput()) return void updateSW(true);
+      const applyWhenHidden = () => {
+        if (document.visibilityState === 'hidden' && !hasUnsavedInput()) void updateSW(true);
+      };
+      document.addEventListener('visibilitychange', applyWhenHidden);
+    },
+  });
+}, { once: true });
 startAnalytics();
 startKeepPhrases();
 
