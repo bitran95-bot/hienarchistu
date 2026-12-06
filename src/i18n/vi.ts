@@ -4,9 +4,9 @@ export interface Translations {
   loading: { text: string };
   contact: { close: string; phone: string; quote: string; headlineTop: string; headlineBottom: string };
   mobile: {
-    introFallback: string; architect: string; viewProjects: string; scroll: string;
+    introFallback: string; architect: string; viewProjects: string;
     portfolioBy: string; basedIn: string; noProjects: string; noImage: string;
-    viewProcess: string; viewProducts: string; rights: string;
+    rights: string;
   };
   contactForm: {
     title: string; name: string; namePlaceholder: string;
@@ -29,7 +29,7 @@ export interface Translations {
   };
   seo: { siteTitle: string; siteDesc: string };
   projectsPage: { title: string; subtitle: string; searchPlaceholder: string; noProjects: string; noMatch: string; clearSearch: string };
-  projectDetail: { generalInfo: string; story: string; video: string; noImage: string; viewDetail: string; zoomIn: string; gallery: string; detailHeader: string; viewInProjects: string; copyLink: string; linkCopied: string; copyMediaLink: string; mediaLinkCopied: string; modelOf: string; modelUnavailable: string; loadingModel: string; rotateModel: string; rotateModelMobile: string; modelTitle: string; viewModel: string; viewPhotos: string; previousImage: string; nextImage: string };
+  projectDetail: { generalInfo: string; story: string; video: string; noImage: string; viewDetail: string; zoomIn: string; gallery: string; detailHeader: string; viewInProjects: string; copyLink: string; linkCopied: string; modelOf: string; modelUnavailable: string; loadingModel: string; rotateModel: string; rotateModelMobile: string; modelTitle: string; viewModel: string; viewPhotos: string; previousImage: string; nextImage: string };
   servicesPage: {
     title: string;
     /** Tiêu đề ngắn trên màn hình quy trình (desktop). */
@@ -44,8 +44,6 @@ export interface Translations {
     exploreProjects: string;
     scrollHint: string;
     swipeHint: string;
-    prevStep: string;
-    nextStep: string;
     steps: Array<{
       id: string;
       title: string;
@@ -84,13 +82,10 @@ const vi: Translations = {
     introFallback: 'Hiên archi là một xưởng thiết kế kiến trúc nhỏ. Chúng tôi làm việc với con người và khí hậu bản địa để tạo nên những không gian sống mộc mạc, bình yên.',
     architect: 'ThS KTS. Trần Thái Bảo',
     viewProjects: 'Xem dự án',
-    scroll: 'Cuộn',
     portfolioBy: 'Portfolio bởi',
     basedIn: 'Tại',
     noProjects: 'Chưa có dự án nào.',
     noImage: 'Không có ảnh',
-    viewProcess: 'Xem quy trình',
-    viewProducts: 'Xem sản phẩm',
     rights: 'Đã đăng ký bản quyền.',
   },
   contactForm: {
@@ -171,10 +166,8 @@ const vi: Translations = {
     gallery: 'Thư viện ảnh',
     detailHeader: 'Chi tiết dự án',
     viewInProjects: 'Xem trong danh sách dự án ↗',
-    copyLink: 'Sao chép liên kết dự án',
+    copyLink: 'Sao chép liên kết',
     linkCopied: 'Đã sao chép liên kết',
-    copyMediaLink: 'Sao chép liên kết ảnh/PDF',
-    mediaLinkCopied: 'Đã sao chép liên kết ảnh/PDF',
     modelOf: 'Mô hình 3D của',
     modelUnavailable: 'Chưa thể tải mô hình 3D. Vui lòng xem ảnh dự án.',
     loadingModel: 'Đang tải mô hình 3D...',
@@ -199,8 +192,6 @@ const vi: Translations = {
     exploreProjects: 'Khám phá dự án thực tế',
     scrollHint: 'Cuộn hoặc rê chuột lên từng lớp để xem từng giai đoạn',
     swipeHint: 'Vuốt sang trái / phải để xem từng giai đoạn',
-    prevStep: 'Giai đoạn trước',
-    nextStep: 'Giai đoạn sau',
     steps: [
       {
         id: '01',

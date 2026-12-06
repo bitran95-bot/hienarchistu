@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { calculateProjectLayout } from '../../utils/layout';
 
 export function Bookshelf() {
-  const { projects, isDarkMode } = useStore();
+  const { projects, isDarkMode } = useStore(useShallow(state => ({ projects: state.projects, isDarkMode: state.isDarkMode })));
   const shelfTexture = useTexture('/textures/plywood-2k.webp');
   const wallPhoto = useTexture('/textures/sunlit-wall-highres.jpg');
 

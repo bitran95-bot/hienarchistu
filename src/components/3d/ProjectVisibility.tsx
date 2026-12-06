@@ -25,8 +25,9 @@ export function ProjectVisibility({ position, night, children }: { position: [nu
   });
   const visible = useRef(initiallyVisible);
   const [seen, setSeen] = useState(initiallyVisible);
-  useFrame(() => {
+  useFrame(({ gl }) => {
     const next = frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(visible.current ? exitBounds : bounds);
+    if (next !== visible.current) gl.shadowMap.needsUpdate = true;
     visible.current = next;
     if (group.current) group.current.visible = next;
     if (next && !seen) setSeen(true);

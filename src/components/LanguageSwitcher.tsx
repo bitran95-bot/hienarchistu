@@ -15,9 +15,9 @@ export function LanguageSwitcher({ className = '', dark = false }: { className?:
         dark
           ? 'bg-stone-900/80 text-stone-100 border-stone-600 hover:border-amber-500'
           : lang === 'vi'
-          ? 'bg-white/80 text-[#444] border-stone-200 hover:border-amber-700'
-          : 'bg-amber-700/10 text-amber-800 border-amber-200 hover:border-amber-700'
-      } backdrop-blur-sm ${className}`}
+          ? 'bg-transparent text-[#444] border-stone-300 hover:border-amber-700'
+          : 'bg-transparent text-amber-800 border-amber-300 hover:border-amber-700'
+      } ${className}`}
       aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
       title={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
     >

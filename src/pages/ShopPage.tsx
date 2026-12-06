@@ -360,7 +360,7 @@ export default function ShopPage() {
         </section>
 
         {/* FILTER BAR */}
-        <div className="enter-fade sticky top-[65px] z-40 bg-paper/90 backdrop-blur-lg border-b border-stone-200/30" style={enterDelay(450, 500)}>
+        <div className="enter-fade sticky top-[65px] z-40 bg-paper border-b border-stone-200/30" style={enterDelay(450, 500)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             {CATEGORIES.map((cat) => (
               <button

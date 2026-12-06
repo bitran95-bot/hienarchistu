@@ -26,7 +26,7 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
   const number = String(index + 1).padStart(2, '0');
   const imgProps = getResponsiveImageProps({
     source: project.image, aspectRatio: 4 / 5, baseWidth: 800,
-    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 26vw',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 22vw',
     className: 'h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]',
     alt: project.name, loading: index < 3 ? 'eager' : 'lazy',
   });
@@ -66,13 +66,15 @@ export const ProjectTile = memo(function ProjectTile({ project, index, onOpen, o
         <h3 className={`text-[15px] lg:text-[12px] leading-[1.2] tracking-[0.03em] transition-colors line-clamp-2 ${active ? 'text-accent-700' : 'text-ink'}`}>{project.name}</h3>
       </div>
 
-      <div className="blueprint project-frame aspect-[4/5] bg-surface lg:aspect-auto lg:min-h-0 lg:flex-1">
+      <div className="project-tile-box">
+      <div className="blueprint project-frame aspect-[4/5] bg-surface">
         <motion.div className="absolute inset-0 overflow-hidden" variants={curtain}>
           <motion.div className="h-full w-full" variants={zoom}>
             {imgProps ? <img {...imgProps} /> : <div className="flex h-full w-full items-center justify-center text-stone-400">{noImageLabel}</div>}
           </motion.div>
         </motion.div>
         <BlueprintCorners />
+      </div>
       </div>
 
       {/* Màn hình nhỏ: mô tả nằm dưới ảnh (màn lớn hiện ở góc trên bên phải trang) */}

@@ -16,6 +16,9 @@
     <title data-static-seo>Hiên Archi Studio</title>
 
     <!-- Preconnect to Google Fonts for faster font loading -->
+    <!-- Bắt đầu tải danh sách dự án song song với JavaScript thay vì chờ JS chạy xong. -->
+    <link rel="preload" href="/api/public-content?kind=site" as="fetch" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@400;500;600;700&family=Playwrite+DE+Grund:wght@100..400&display=swap" />

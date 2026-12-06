@@ -6,6 +6,7 @@ import { MobileHome } from './components/MobileHome';
 import { InlineLoadingIndicator } from './components/ui/InlineLoadingIndicator';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useStore } from './store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useIsMobile } from './hooks';
 import { RecoveryMessage } from './components/ui/RecoveryMessage';
 import { SITE_URL, OG_IMAGE_URL } from './config/site';
@@ -18,7 +19,7 @@ import { enterDelay } from './utils/enter';
 const DesktopCanvas = lazy(() => import('./components/DesktopCanvas'));
 
 function App() {
-  const { fetchData, isDataLoaded, settings, projects, error } = useStore();
+  const { fetchData, isDataLoaded, settings, projects, error } = useStore(useShallow(state => ({ fetchData: state.fetchData, isDataLoaded: state.isDataLoaded, settings: state.settings, projects: state.projects, error: state.error })));
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { t } = useTranslation();

@@ -68,6 +68,16 @@
   }
   .group:hover .project-frame > .corner,
   .group:focus-visible .project-frame > .corner { color: #a82b2f; }
+
+  /* Ô dự án /projects trên desktop: giữ đúng tỉ lệ rộng : cao = --tile-ratio (1/2 = cao gấp đôi rộng).
+     Khung co theo chiều cao còn lại của màn hình, nên ở màn thấp ô hẹp lại thay vì méo tỉ lệ. */
+  @media (min-width: 1024px) {
+    .project-tile-box { container-type: size; flex: 1 1 0%; min-height: 0; }
+    .project-tile-box > .project-frame {
+      aspect-ratio: var(--tile-ratio);
+      width: min(100cqw, calc(100cqh * var(--tile-ratio)));
+    }
+  }
 }
 
 /* Fix: R3F ScrollControls creates a fullscreen scroll container that blocks

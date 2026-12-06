@@ -14,7 +14,7 @@ interface ContactModalProps {
 /** One consultation form for homepage, navigation and project viewers. */
 export function ContactModal({ onClose, projectName }: ContactModalProps) {
   const { t, lang } = useTranslation();
-  const { settings } = useStore();
+  const settings = useStore(state => state.settings);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
