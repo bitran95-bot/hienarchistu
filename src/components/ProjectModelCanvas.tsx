@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Html, OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { meshEdges } from '../utils/modelEdges';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { InlineLoadingIndicator } from './ui/InlineLoadingIndicator';
 
@@ -23,7 +24,7 @@ function Model({ url }: { url: string }) {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
       const outline = new THREE.LineSegments(
-        new THREE.EdgesGeometry(mesh.geometry, 40),
+        meshEdges(mesh),
         new THREE.LineBasicMaterial({ color: 0x5c4a3d, linewidth: 1, transparent: true, opacity: 0.45 }),
       );
       mesh.add(outline);
