@@ -129,7 +129,7 @@ test('mobile project, photo and PDF URLs follow browser history', async ({ page,
   await viewer.getByRole('button', { name: 'Next image' }).click();
   await expect(page).toHaveURL(/\/projects\/courtyard-house\?media=image-2$/);
   await expect(viewer.getByRole('img', { name: 'Courtyard House image 2' })).toBeVisible();
-  await viewer.getByRole('button', { name: 'Copy photo/PDF link' }).click();
+  await viewer.getByRole('button', { name: 'Copy link' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://hienarchistu.vercel.app/projects/courtyard-house?media=image-2');
 
   await viewer.getByRole('button', { name: 'Next image' }).click();
@@ -229,7 +229,7 @@ test('a project link opens the shared project viewer and survives a reload', asy
   const viewer = page.getByRole('dialog', { name: 'Courtyard House' });
   await expect(viewer).toBeVisible();
   await expect(viewer.getByRole('img', { name: isMobile ? 'Courtyard House image 1' : 'Courtyard House 1' })).toHaveCSS('object-fit', 'contain');
-  await page.getByRole('button', { name: 'Copy project link' }).click();
+  await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://hienarchistu.vercel.app/projects/courtyard-house');
   await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', 'https://hienarchistu.vercel.app/projects/courtyard-house');

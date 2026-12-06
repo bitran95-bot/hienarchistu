@@ -201,21 +201,14 @@ export default function ServicesPage() {
               className="h-auto w-full" onSelect={goMobile} />
           </div>
           <p className="label-caps mt-2 text-center text-stone-500">{t.servicesPage.swipeHint}</p>
-          <div className="mt-6 flex items-center gap-2">
-            <button type="button" onClick={() => goMobile(mobileIndex - 1)} disabled={mobileIndex === 0}
-              aria-label={t.servicesPage.prevStep}
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-line disabled:opacity-30">‹</button>
-            <div role="tablist" aria-label={t.servicesPage.title} className="grid flex-1 grid-cols-6 gap-1">
-              {steps.map((step, i) => <button key={step.id} type="button" role="tab" id={`mobile-step-tab-${step.id}`}
-                aria-selected={mobileIndex === i} aria-controls="mobile-step-panel" aria-label={`${step.id} ${step.title}`}
-                onClick={() => goMobile(i)}
-                className={`h-11 border font-heading text-base font-semibold tabular-nums transition-colors motion-reduce:transition-none ${mobileIndex === i ? 'border-process bg-process text-paper' : i < mobileIndex ? 'border-ink/40 text-ink' : 'border-line text-stone-400'}`}>
-                {step.id}
-              </button>)}
-            </div>
-            <button type="button" onClick={() => goMobile(mobileIndex + 1)} disabled={mobileIndex === steps.length - 1}
-              aria-label={t.servicesPage.nextStep}
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-line disabled:opacity-30">›</button>
+          {/* Tab số là cách chọn giai đoạn duy nhất ngoài vuốt/chạm lớp: bỏ cặp nút ‹ › trùng chức năng. */}
+          <div role="tablist" aria-label={t.servicesPage.title} className="mt-6 grid grid-cols-6 gap-1.5">
+            {steps.map((step, i) => <button key={step.id} type="button" role="tab" id={`mobile-step-tab-${step.id}`}
+              aria-selected={mobileIndex === i} aria-controls="mobile-step-panel" aria-label={`${step.id} ${step.title}`}
+              onClick={() => goMobile(i)}
+              className={`h-11 border font-heading text-base font-semibold tabular-nums transition-colors motion-reduce:transition-none ${mobileIndex === i ? 'border-process bg-process text-paper' : i < mobileIndex ? 'border-ink/40 text-ink' : 'border-line text-stone-400'}`}>
+              {step.id}
+            </button>)}
           </div>
           <div role="tabpanel" aria-labelledby={`mobile-step-tab-${steps[mobileIndex].id}`} aria-live="polite" className="mt-8">
             {renderDetails(steps[mobileIndex], 'mobile-step-panel')}

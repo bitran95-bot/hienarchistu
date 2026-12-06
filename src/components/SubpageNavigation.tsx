@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ContactModal } from './ui/ContactModal';
+import { MobileNav } from './ui/MobileNav';
 import { enterDelay } from '../utils/enter';
 
 export function SubpageNavigation() {
@@ -56,14 +57,7 @@ export function SubpageNavigation() {
       </header>
 
       {/* Floating Bottom Nav for Mobile */}
-      <nav style={enterDelay(600, 500)} className="enter-fade md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-paper/95 backdrop-blur-md px-4 py-3 sm:px-6 sm:py-3.5 shadow-[0_3px_10px_rgba(43,43,45,0.16)] flex items-center justify-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs font-medium text-stone-700 z-50 pointer-events-auto border border-line max-w-[95vw] overflow-x-auto scrollbar-hide" aria-label="Mobile navigation">
-        <Link to="/#about" className="hover:text-amber-700 transition-colors whitespace-nowrap">{t.nav.story}</Link>
-        <Link to="/services" className={`whitespace-nowrap ${navLinkClass('/services')}`}>{t.nav.services}</Link>
-        <Link to="/projects" className={`whitespace-nowrap ${navLinkClass('/projects')}`}>{t.nav.projects}</Link>
-        <Link to="/shop" className={`whitespace-nowrap ${navLinkClass('/shop')}`}>{t.nav.library}</Link>
-        <button onClick={() => setContactOpen(true)} className="hover:text-amber-700 transition-colors whitespace-nowrap">{t.nav.contact}</button>
-        <LanguageSwitcher />
-      </nav>
+      <MobileNav onContactClick={() => setContactOpen(true)} style={enterDelay(600, 500)} className="enter-fade" />
 
       {/* CONTACT FULLPAGE MODAL */}
       <AnimatePresence>

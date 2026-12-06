@@ -8,7 +8,9 @@ import { ImageReveal, RevealHeading } from './ui/EditorialMotion';
 import { ContactModal } from './ui/ContactModal';
 import { RecoveryMessage } from './ui/RecoveryMessage';
 import { BlueprintCorners } from './ui/BlueprintCorners';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { MobileNav } from './ui/MobileNav';
+import { enterDelay } from '../utils/enter';
+import { ABOUT_FALLBACK_1, ABOUT_FALLBACK_2 } from './3d/AboutSection';
 import { projectPath } from '../utils/projectSlug';
 import { useTranslation } from '../i18n';
 
@@ -48,7 +50,7 @@ export const MobileHome = memo(function MobileHome() {
 
       {/* ━━━ HERO SECTION ━━━ */}
       <section
-        className="mobile-sun-wall relative min-h-[100dvh] flex flex-col px-8 pt-12 pb-12"
+        className="mobile-sun-wall relative min-h-[100dvh] flex flex-col px-8 pt-12 pb-28"
         style={{
           backgroundSize: 'cover',
           backgroundPosition: '36% center',
@@ -69,12 +71,6 @@ export const MobileHome = memo(function MobileHome() {
               {year}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            <button onClick={() => setContactOpen(true)} className="text-xs font-bold uppercase tracking-wider border-b border-ink pb-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
-              {t.nav.contact} <span aria-hidden="true">↗</span>
-            </button>
-          </div>
         </motion.div>
 
         {/* Main Title */}
@@ -94,7 +90,7 @@ export const MobileHome = memo(function MobileHome() {
           transition={{ duration: 1, delay: 0.5 }}
           className="mb-12 flex-grow flex flex-col items-start"
         >
-          <div id="about" className="w-[85%] max-w-[320px] scroll-mt-12">
+          <div id="mobile-intro" className="w-[85%] max-w-[320px]">
             <p 
               className="text-[15px] leading-[1.6] text-ink/85 text-justify"
               style={{ textWrap: 'pretty' }}
@@ -109,9 +105,6 @@ export const MobileHome = memo(function MobileHome() {
             <button onClick={() => scrollToSection('mobile-projects')} className="border border-accent bg-accent px-5 py-3 font-heading text-sm font-semibold uppercase tracking-[0.04em] text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
               {t.mobile.viewProjects} <span aria-hidden="true">↗</span>
             </button>
-            <button onClick={() => setContactOpen(true)} className="border border-line px-5 py-3 font-heading text-sm font-semibold uppercase tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
-              {t.nav.contact}
-            </button>
           </div>
         </motion.div>
 
@@ -124,13 +117,10 @@ export const MobileHome = memo(function MobileHome() {
         >
           <div className="w-16 h-[1.5px] bg-ink/30 mb-5" />
           <div className="flex justify-between items-end">
-            <button 
-              onClick={() => scrollToSection('mobile-projects')}
-              className="text-[10px] font-semibold text-ink/60 leading-tight uppercase tracking-wider text-left hover:opacity-70 transition-opacity"
-            >
+            <p className="text-[10px] font-semibold text-ink/60 leading-tight uppercase tracking-wider text-left">
               {t.mobile.portfolioBy}<br/>
-              <span className="text-[11px] font-bold text-ink underline decoration-ink/30 underline-offset-2">Hiên Studio</span>
-            </button>
+              <span className="text-[11px] font-bold text-ink">Hiên Studio</span>
+            </p>
             <a 
               href="https://maps.app.goo.gl/tMetdduMktGKcSf76" 
               target="_blank" 
@@ -143,18 +133,30 @@ export const MobileHome = memo(function MobileHome() {
           </div>
         </motion.div>
 
-        {/* Scroll indicator - absolute bottom center */}
-        <motion.div
-           initial={{ opacity: 0 }}
-           animate={{ opacity: 1 }}
-           transition={{ delay: 1.5, duration: 1 }}
-           className="absolute bottom-8 left-1/2 -translate-x-1/2"
+      </section>
+
+      {/* ━━━ STORY SECTION: đích của mục "Câu chuyện", cùng nội dung với trang chủ máy tính ━━━ */}
+      <section id="about" className="scroll-mt-4 border-b border-line px-8 py-20">
+        <p className="label-caps mb-6 text-accent-700">{t.nav.story}</p>
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="text-pretty font-body text-[21px] font-medium italic leading-[1.5] text-ink"
         >
-           <button onClick={() => scrollToSection('mobile-projects')} className="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
-              <span className="text-[9px] uppercase tracking-[0.2em] font-bold mb-2">{t.mobile.scroll}</span>
-              <div className="w-[1px] h-8 bg-ink origin-top animate-pulse" />
-           </button>
-        </motion.div>
+          {settings?.aboutTitle || ABOUT_FALLBACK_1}
+        </motion.p>
+        <span aria-hidden="true" className="my-7 block h-px w-16 bg-accent/70" />
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="text-pretty text-[15px] leading-[1.7] text-ink/75"
+        >
+          {settings?.aboutText || ABOUT_FALLBACK_2}
+        </motion.p>
       </section>
 
       {/* ━━━ PROJECTS SECTION ━━━ */}
@@ -230,10 +232,7 @@ export const MobileHome = memo(function MobileHome() {
       {/* ━━━ FOOTER ━━━ */}
       <footer className="px-8 py-16 bg-ink text-paper">
         <div className="mb-12">
-          <h2 className="text-[40px] leading-[0.95] mb-6">HIÊN<br/>studio</h2>
-          <p className="text-[13px] font-medium text-white/60 max-w-[250px] leading-relaxed">
-            {intro.length > 100 ? `${intro.slice(0, 100)}...` : intro}
-          </p>
+          <h2 className="text-[40px] leading-[0.95]">HIÊN<br/>studio</h2>
         </div>
         
         <div className="w-full h-[1px] bg-white/10 mb-8" />
@@ -247,20 +246,14 @@ export const MobileHome = memo(function MobileHome() {
             <span>Email</span>
             <span className="text-white/60 font-medium lowercase tracking-normal">{settings?.email || 'thaibao95arc@gmail.com'}</span>
           </a>
-          <Link to="/services" className="flex items-center justify-between py-2 border-b border-white/5">
-            <span>{t.nav.services}</span>
-            <span className="text-white/60 font-medium">{t.mobile.viewProcess} →</span>
-          </Link>
-          <Link to="/shop" className="flex items-center justify-between py-2 border-b border-white/5">
-            <span>{t.nav.library}</span>
-            <span className="text-white/60 font-medium">{t.mobile.viewProducts} →</span>
-          </Link>
         </div>
         
-        <div className="mt-16 text-[10px] font-semibold text-white/40 tracking-widest uppercase text-center">
+        <div className="mt-16 pb-16 text-[10px] font-semibold text-white/40 tracking-widest uppercase text-center">
           © {new Date().getFullYear()} HIÊN STUDIO. {t.mobile.rights}
         </div>
       </footer>
+
+      <MobileNav onContactClick={() => setContactOpen(true)} style={enterDelay(900, 500)} className="enter-fade" />
 
       {/* ━━━ CONTACT MODAL ━━━ */}
       <AnimatePresence>

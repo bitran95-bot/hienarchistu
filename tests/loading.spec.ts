@@ -15,9 +15,9 @@ test('homepage content and contact are usable before CMS responds', async ({ pag
     await page.goto('/');
     await expect(page.locator(isMobile ? 'h1' : '#main-logo')).toBeVisible();
     await expect(page.getByText('Loading space...', { exact: true })).toHaveCount(0);
-    await expect(page.locator(isMobile ? '#about' : '#hero-desc')).toContainText('Hiên is a small architecture studio');
+    await expect(page.locator(isMobile ? '#mobile-intro' : '#hero-desc')).toContainText('Hiên is a small architecture studio');
     await expect(page.locator('#root > div')).toHaveCSS('opacity', '1');
-    if (isMobile) await expect(page.locator('#about').locator('..')).toHaveCSS('opacity', '1');
+    if (isMobile) await expect(page.locator('#mobile-intro').locator('..')).toHaveCSS('opacity', '1');
     await page.screenshot({ path: testInfo.outputPath('homepage-before-content.png') });
     await page.getByRole('button', { name: 'Contact', exact: true }).first().click();
     await expect(page.getByRole('dialog', { name: 'Contact' })).toBeVisible();

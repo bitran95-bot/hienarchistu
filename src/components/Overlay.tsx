@@ -5,7 +5,6 @@ import { useStore } from '../store/useStore';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ContactModal } from './ui/ContactModal';
 import { AboutSection } from './3d/AboutSection';
-import { MobileNav } from './ui/MobileNav';
 import { useTranslation } from '../i18n';
 import { Link, useNavigate } from 'react-router-dom';
 import { enterDelay } from '../utils/enter';
@@ -112,9 +111,6 @@ export const Overlay = memo(function Overlay() {
           <LanguageSwitcher dark={isDarkMode} />
         </div>
       </header>
-
-      {/* Floating Bottom Nav for Mobile */}
-      <MobileNav onContactClick={() => setContactOpen(true)} />
 
       {/* CONTACT FULLPAGE */}
       <AnimatePresence>
