@@ -1,10 +1,11 @@
-import { useEffect, useState, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { useEffect, useState, useMemo, useCallback, useRef, lazy, Suspense, type CSSProperties } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { OG_IMAGE_URL, pageUrl } from '../config/site';
 
 import { useStore } from '../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { urlFor } from '../sanityClient';
 import { getResponsiveImageProps } from '../utils/image';
 import { getYoutubeEmbedUrl } from '../utils/youtube';
@@ -25,12 +26,15 @@ import { RecoveryMessage } from '../components/ui/RecoveryMessage';
 import { FullscreenImageOverlay, ProjectCardSkeleton } from '../components/ui';
 const PdfPageMedia = lazy(() => import('../components/PdfPageMedia'));
 
+// Tỉ lệ rộng : cao của ô dự án trên desktop (0.5 = cao gấp đôi rộng). Xem .project-tile-box trong index.css.
+const TILE_RATIO = 0.5;
+
 export default function ProjectsPage() {
   const { t } = useTranslation();
   const { slug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { projects, isDataLoaded, fetchData, error } = useStore();
+  const { projects, isDataLoaded, fetchData, error } = useStore(useShallow(state => ({ projects: state.projects, isDataLoaded: state.isDataLoaded, fetchData: state.fetchData, error: state.error })));
   const selectedProject = slug ? projects.find(project => projectSlug(project) === slug) || null : null;
   const [expandedMedia, setExpandedMedia] = useState<{ locationKey: string; image: string } | null>(null);
   const fullscreenImage = expandedMedia?.locationKey === location.key ? expandedMedia.image : null;
@@ -254,7 +258,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Khung trưng bày: luôn 3 dự án, chỉ nội dung bên trong trượt */}
-          <section className="mt-8 min-h-0 lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
+          <section style={{ '--tile-ratio': TILE_RATIO } as CSSProperties} className="mt-8 min-h-0 lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
           {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
             <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {[1,2,3].map(i => (

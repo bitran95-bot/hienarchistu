@@ -49,6 +49,7 @@ export function InteractiveProject({ children, position, index }: InteractivePro
     }
 
     if (!group.current) return;
+    const before = group.current.scale.x + group.current.position.y + group.current.rotation.x + group.current.rotation.y;
     // Tăng kích thước hiển thị lên 1.5 lần
     const targetScale = hovered && !reducedMotion ? 1.95 : 1.8;
     group.current.scale.setScalar(THREE.MathUtils.lerp(group.current.scale.x, targetScale, ease));
@@ -70,6 +71,9 @@ export function InteractiveProject({ children, position, index }: InteractivePro
       group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, 0, ease);
       group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0, ease);
     }
+    // Mô hình còn đang chuyển động: bóng đổ của nó phải được vẽ lại (xem Scene.tsx).
+    const after = group.current.scale.x + group.current.position.y + group.current.rotation.x + group.current.rotation.y;
+    if (Math.abs(after - before) > 1e-5) state.gl.shadowMap.needsUpdate = true;
   });
 
   return (

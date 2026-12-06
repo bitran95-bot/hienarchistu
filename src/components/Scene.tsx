@@ -1,5 +1,5 @@
-import { useEffect, useState, useMemo, Suspense } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useEffect, useState, useMemo, useRef, Suspense } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { ScrollControls, useScroll, Environment, ContactShadows, Sparkles, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 
@@ -99,6 +99,22 @@ function SceneContents() {
   // Use Custom Hooks for Animations
   useCameraController(gridData, modalOpen, activeProject);
   useHeroAnimations();
+
+  // Bóng đổ: đèn chính và kệ đứng yên, nên không cần vẽ lại bản đồ bóng mỗi khung hình
+  // (vẽ lại = vẽ toàn bộ mô hình thêm một lượt). Mô hình nào đang chuyển động tự báo cập nhật;
+  // ngoài ra làm mới khoảng 3 lần/giây để bắt kịp mô hình vừa tải xong.
+  const shadowTick = useRef(0);
+  const getThree = useThree(state => state.get);
+  useEffect(() => {
+    const { shadowMap } = getThree().gl;
+    shadowMap.autoUpdate = false;
+    shadowMap.needsUpdate = true;
+    return () => { shadowMap.autoUpdate = true; };
+  }, [getThree]);
+  useFrame(state => {
+    shadowTick.current = (shadowTick.current + 1) % 20;
+    if (shadowTick.current === 0) state.gl.shadowMap.needsUpdate = true;
+  });
 
   return (
     <>
@@ -207,13 +223,14 @@ function SceneContents() {
          )}
       </group>
 
-      {/* --- HIỆU ỨNG HẬU KỲ (POST-PROCESSING) (Tắt khi perf low) --- */}
-      {perfQuality === 'high' && (
-        <EffectComposer>
+      {/* --- HIỆU ỨNG HẬU KỲ: chỉ dùng cho chế độ đêm (đèn phát sáng). Ở chế độ ngày độ sáng
+          bloom chỉ 0.2 nên gần như không thấy, nhưng tốn nhiều lượt vẽ toàn màn hình mỗi khung hình. --- */}
+      {perfQuality === 'high' && isDarkMode && (
+        <EffectComposer multisampling={4}>
            <Bloom 
-              luminanceThreshold={isDarkMode ? 0.2 : 0.8} 
-              luminanceSmoothing={0.9} 
-              intensity={isDarkMode ? 1.2 : 0.2} 
+              luminanceThreshold={0.2}
+              luminanceSmoothing={0.9}
+              intensity={1.2}
               opacity={1}
            />
         </EffectComposer>
@@ -233,7 +250,7 @@ export function Scene() {
     <ScrollControls 
       horizontal={false} 
       pages={3} 
-      damping={isMobile ? 0.05 : 0.2}
+      damping={isMobile ? 0.05 : 0.15}
     >
       <SceneContents />
      </ScrollControls>

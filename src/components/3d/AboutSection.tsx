@@ -6,7 +6,7 @@ export const ABOUT_FALLBACK_1 = "Tôi là Trần Thái Bảo, một kiến trúc
 export const ABOUT_FALLBACK_2 = "Trong quá trình làm nghề, tôi đi tìm vẻ đẹp trong sự mộc mạc của gỗ, của bê tông, đá cuội và những hang hiên đón nắng che mưa. Hợp tác cùng những người thợ lành nghề tại địa phương, chúng tôi dựng nên những nếp nhà yên lành, nơi con người tìm đến sự kết nối với tự nhiên, với bản thân và gia đình";
 
 export function AboutSection() {
-  const { settings } = useStore();
+  const settings = useStore(state => state.settings);
   const text1 = settings?.aboutTitle || ABOUT_FALLBACK_1;
   const text2 = settings?.aboutText || ABOUT_FALLBACK_2;
 

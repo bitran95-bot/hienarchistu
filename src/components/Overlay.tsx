@@ -13,7 +13,6 @@ export const Overlay = memo(function Overlay() {
   const isDarkMode = useStore(state => state.isDarkMode);
   const settings = useStore(state => state.settings);
   const [contactOpen, setContactOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isAboutActive, setIsAboutActive] = useState(false);
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -25,17 +24,6 @@ export const Overlay = memo(function Overlay() {
     };
     window.addEventListener('about-section-visible', handleAboutVisible);
     return () => window.removeEventListener('about-section-visible', handleAboutVisible);
-  }, []);
-
-  // Header kính mờ khi đã cuộn. Khung cuộn của R3F ScrollControls được tạo sau (lazy),
-  // nên nghe scroll ở pha capture của document để bắt được mọi khung cuộn.
-  useEffect(() => {
-    const handleScroll = (event: Event) => {
-      const target = event.target instanceof HTMLElement ? event.target : document.documentElement;
-      setIsScrolled(target.scrollTop > 60 || window.scrollY > 60);
-    };
-    document.addEventListener('scroll', handleScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', handleScroll, { capture: true });
   }, []);
 
   // Escape key handler cho modals
@@ -90,24 +78,22 @@ export const Overlay = memo(function Overlay() {
         <div className="enter-mask" style={{ fontSize: 'clamp(50px, 18vw, 176px)', lineHeight: '0.8', paddingLeft: 'clamp(20px, 8vw, 80px)', ...enterDelay(150, 1000) }}>studio</div>
       </div>
 
-      <header 
-        style={enterDelay(0, 600)}
-        className={`enter-down fixed top-0 left-0 w-full px-6 md:px-12 py-5 md:py-6 flex justify-between items-center z-50 pointer-events-auto transition-all duration-500 ${
-          isScrolled
-            ? `${isDarkMode ? 'bg-stone-950/90 border-b border-white/10' : 'bg-paper/85 border-b border-ink/8'} backdrop-blur-md shadow-sm py-3 md:py-4`
-            : 'bg-transparent'
-        }`}
+      {/* Thanh trên luôn trong suốt: chữ nằm thẳng trên cảnh 3D, có quầng sáng mờ để vẫn đọc rõ
+          trên ảnh tường. Không dùng backdrop-blur: lớp làm mờ đè lên canvas WebGL phải vẽ lại mỗi khung hình. */}
+      <header
+        style={{ ...enterDelay(0, 600), textShadow: isDarkMode ? '0 1px 8px rgba(0,0,0,0.85)' : '0 0 6px rgba(242,242,243,0.95), 0 0 14px rgba(242,242,243,0.8)' }}
+        className="enter-down fixed top-0 left-0 w-full px-6 md:px-12 py-5 md:py-6 flex justify-between items-center z-50 pointer-events-none bg-transparent"
       >
         <div className="w-1/3 hidden md:block">
         </div>
-        <div className={`hidden md:flex items-center justify-center space-x-8 lg:space-x-10 text-sm font-medium w-1/3 ${isDarkMode ? 'text-stone-200' : 'text-stone-700'}`}>
+        <div className={`pointer-events-auto hidden md:flex items-center justify-center space-x-8 lg:space-x-10 text-sm font-medium w-1/3 ${isDarkMode ? 'text-stone-100' : 'text-ink'}`}>
           <button onClick={() => { navigate('/#about'); window.dispatchEvent(new CustomEvent('scroll-to-about')); }} className={`hover:text-amber-700 transition-colors ${isAboutActive ? 'text-amber-700' : ''}`}>{t.nav.story}</button>
           <Link to="/services" className="hover:text-amber-700 transition-colors">{t.nav.services}</Link>
           <Link to="/projects" className="hover:text-amber-700 transition-colors">{t.nav.projects}</Link>
           <Link to="/shop" className="hover:text-amber-700 transition-colors">{t.nav.library}</Link>
           <button onClick={() => setContactOpen(true)} className="hover:text-amber-700 transition-colors">{t.nav.contact}</button>
         </div>
-        <div className="w-full md:w-1/3 flex justify-end text-sm text-stone-500">
+        <div className="pointer-events-auto w-full md:w-1/3 flex justify-end text-sm text-stone-500">
           <LanguageSwitcher dark={isDarkMode} />
         </div>
       </header>

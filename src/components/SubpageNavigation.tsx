@@ -28,7 +28,7 @@ export function SubpageNavigation() {
   return (
     <>
       {/* Header - Desktop */}
-      <header style={enterDelay(0, 600)} className="enter-down sticky top-0 z-50 bg-paper/95 backdrop-blur-lg border-b border-line">
+      <header style={enterDelay(0, 600)} className="enter-down sticky top-0 z-50 bg-paper border-b border-line">
         <div className="px-6 md:px-12 py-4 md:py-6 flex justify-between items-center w-full">
           {/* Logo (Left) */}
           <div className="w-full md:w-1/3 flex justify-start">

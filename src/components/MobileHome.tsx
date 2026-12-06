@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
 import { getResponsiveImageProps } from '../utils/image';
 import { useEscapeKey } from '../hooks';
 import { ImageReveal, RevealHeading } from './ui/EditorialMotion';
@@ -18,7 +19,7 @@ import { useTranslation } from '../i18n';
  * MobileHome — Trang chủ 2D tối giản, phong cách editorial
  */
 export const MobileHome = memo(function MobileHome() {
-  const { projects, settings, isDataLoaded, error, fetchData } = useStore();
+  const { projects, settings, isDataLoaded, error, fetchData } = useStore(useShallow(state => ({ projects: state.projects, settings: state.settings, isDataLoaded: state.isDataLoaded, error: state.error, fetchData: state.fetchData })));
   const [contactOpen, setContactOpen] = useState(false);
   const { t, lang } = useTranslation();
   const { hash } = useLocation();

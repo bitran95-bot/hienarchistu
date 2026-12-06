@@ -24,7 +24,7 @@ export function MobileNav({ onContactClick, style, className = '' }: MobileNavPr
   return (
     <nav
       style={style}
-      className={`md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-paper/95 backdrop-blur-md px-4 py-3 sm:px-6 sm:py-3.5 shadow-[0_3px_10px_rgba(43,43,45,0.16)] flex items-center justify-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs font-medium text-stone-700 z-50 pointer-events-auto border border-line max-w-[95vw] overflow-x-auto scrollbar-hide ${className}`}
+      className={`md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-paper px-4 py-3 sm:px-6 sm:py-3.5 shadow-[0_3px_10px_rgba(43,43,45,0.16)] flex items-center justify-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs font-medium text-stone-700 z-50 pointer-events-auto border border-line max-w-[95vw] overflow-x-auto scrollbar-hide ${className}`}
       aria-label="Mobile navigation"
     >
       <Link
