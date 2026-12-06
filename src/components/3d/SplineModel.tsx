@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { meshEdges } from '../../utils/modelEdges';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 export const SplineModel = ({ url, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1 }: { url: string, position?: [number, number, number], rotation?: [number, number, number], scale?: number }) => {
@@ -26,7 +27,7 @@ export const SplineModel = ({ url, position = [0, 0, 0], rotation = [0, 0, 0], s
         mesh.receiveShadow = true;
         
         if (!mesh.userData.hasEdges) {
-          const edgesGeometry = new THREE.EdgesGeometry(mesh.geometry, 40); 
+          const edgesGeometry = meshEdges(mesh); 
           const edgesMaterial = new THREE.LineBasicMaterial({ 
             color: 0x5c4a3d,
             linewidth: 1, 
