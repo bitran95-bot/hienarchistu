@@ -27,6 +27,7 @@ import { FullscreenImageOverlay, ProjectCardSkeleton } from '../components/ui';
 const PdfPageMedia = lazy(() => import('../components/PdfPageMedia'));
 
 // Tỉ lệ rộng : cao của ô dự án trên desktop (0.5 = cao gấp đôi rộng). Xem .project-tile-box trong index.css.
+// Vị trí khung ô (cột 6, dời 59px sang phải, 15px lên) lấy từ trang "Chỉnh ô dự án".
 const TILE_RATIO = 0.5;
 
 export default function ProjectsPage() {
@@ -258,7 +259,7 @@ export default function ProjectsPage() {
           </div>
 
           {/* Khung trưng bày: luôn 3 dự án, chỉ nội dung bên trong trượt */}
-          <section style={{ '--tile-ratio': TILE_RATIO } as CSSProperties} className="mt-8 min-h-0 lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:mt-8" aria-label={t.nav.projects}>
+          <section style={{ '--tile-ratio': TILE_RATIO } as CSSProperties} className="mt-8 min-h-0 lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:mt-8 lg:translate-x-[59px] lg:-translate-y-[15px]" aria-label={t.nav.projects}>
           {error ? <RecoveryMessage onRetry={() => void fetchData()} /> : !isDataLoaded ? (
             <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {[1,2,3].map(i => (
