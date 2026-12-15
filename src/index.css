@@ -172,6 +172,7 @@ body.dark-mode #about-section p {
   top: 14px;
   left: 48px;
   z-index: 100;
+  pointer-events: auto;
   color: #1d1f20;
   opacity: 0;
   visibility: hidden;
