@@ -162,6 +162,42 @@ body.dark-mode #about-section p {
   color: #ffffff !important;
 }
 
+/* Trang chủ: chữ HIÊN studio về tới thanh trên thì dựng thành logo.
+   Thứ tự: chữ mờ đi, kẻ nét gióng, tường mọc lên, khối mái trải ra, hiện ARCHI STUDIO, nét gióng tan. */
+#main-logo > div { transition: opacity .25s ease; }
+#main-logo[data-docked="true"] { pointer-events: none; }
+#main-logo[data-docked="true"] > div { opacity: 0; }
+.topbar-logo {
+  position: fixed;
+  top: 14px;
+  left: 48px;
+  z-index: 100;
+  color: #1d1f20;
+  opacity: 0;
+  visibility: hidden;
+  transition: color .3s ease, opacity .2s ease, visibility 0s linear .2s;
+}
+.topbar-logo svg { display: block; height: 56px; width: auto; overflow: visible; }
+.topbar-logo:hover { color: #a82b2f; }
+body.dark-mode .topbar-logo { color: #ffffff; }
+body.dark-mode .topbar-logo:hover { color: #e27b7e; }
+.topbar-logo[data-docked="true"] { opacity: 1; visibility: visible; transition: color .3s ease, opacity .1s ease, visibility 0s; }
+.topbar-logo-guides { fill: none; stroke: currentColor; stroke-width: 8; opacity: 0; }
+.topbar-logo-guides path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.topbar-logo-wall { clip-path: inset(100% 0 0 0); }
+.topbar-logo-roof { clip-path: inset(0 100% 0 0); }
+.topbar-logo-word { opacity: 0; transform: translateY(-40px); }
+[data-docked="true"] > svg .topbar-logo-guides { animation: topbar-guides 1.25s ease-out both; }
+[data-docked="true"] > svg .topbar-logo-guides path { animation: topbar-draw .45s cubic-bezier(.7, 0, .2, 1) .08s both; }
+[data-docked="true"] > svg .topbar-logo-wall { clip-path: inset(0); transition: clip-path .45s cubic-bezier(.2, .7, .2, 1) .35s; }
+[data-docked="true"] > svg .topbar-logo-roof { clip-path: inset(0); transition: clip-path .5s cubic-bezier(.2, .7, .2, 1) .55s; }
+[data-docked="true"] > svg .topbar-logo-word { opacity: 1; transform: none; transition: opacity .3s ease .85s, transform .4s cubic-bezier(.2, .7, .2, 1) .85s; }
+@keyframes topbar-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes topbar-guides { 0%, 75% { opacity: .7; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #main-logo > div, .topbar-logo, .topbar-logo[data-docked="true"], .topbar-logo[data-docked="true"] svg * { transition: none !important; animation: none !important; }
+}
+
 /* A soft vertical ink edge reveals complete lines without cutting their ends. */
 .about-copy {
   --about-ink: 0%;

@@ -14,7 +14,7 @@ test('home renders the appropriate experience for the device', async ({ page, is
   await page.goto('/');
   await expect(page).toHaveTitle(/Hiên/);
   if (isMobile) {
-    await expect(page.getByRole('heading', { name: 'Hiên Archi Studio', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hiên studio', level: 1 })).toBeVisible();
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Courtyard House' })).toBeVisible();
   } else {

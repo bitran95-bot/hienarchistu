@@ -5,7 +5,7 @@ import { useStore } from '../store/useStore';
 import { useShallow } from 'zustand/react/shallow';
 import { getResponsiveImageProps } from '../utils/image';
 import { useEscapeKey } from '../hooks';
-import { ImageReveal } from './ui/EditorialMotion';
+import { ImageReveal, RevealHeading } from './ui/EditorialMotion';
 import { ContactModal } from './ui/ContactModal';
 import { RecoveryMessage } from './ui/RecoveryMessage';
 import { BlueprintCorners } from './ui/BlueprintCorners';
@@ -82,7 +82,7 @@ export const MobileHome = memo(function MobileHome() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="mb-10"
         >
-          <h1><Logo className="w-[220px] sm:w-[250px] h-auto -ml-2" /></h1>
+          <RevealHeading as="h1" className="max-w-[250px] text-[52px] sm:text-[60px] leading-[1.04]">Hiên studio</RevealHeading>
         </motion.div>
 
         {/* Quote & Author */}
