@@ -8,6 +8,7 @@ import { AboutSection } from './3d/AboutSection';
 import { useTranslation } from '../i18n';
 import { Link, useNavigate } from 'react-router-dom';
 import { enterDelay } from '../utils/enter';
+import { Logo } from './ui/Logo';
 
 export const Overlay = memo(function Overlay() {
   const isDarkMode = useStore(state => state.isDarkMode);
@@ -55,12 +56,11 @@ export const Overlay = memo(function Overlay() {
       {/* Logo lớn bắt đầu ở giữa và cuộn về góc */}
       <div 
         id="main-logo"
- className={`fixed left-0 top-0 z-[100] cursor-pointer flex flex-col items-start font-heading font-bold tracking-tighter will-change-transform ${contactOpen ? 'pointer-events-none' : 'pointer-events-auto'}`}
+ className={`fixed left-0 top-0 z-[100] cursor-pointer will-change-transform ${contactOpen ? 'pointer-events-none' : 'pointer-events-auto'}`}
         style={{ 
            // Vị trí do useHeroAnimations điều khiển bằng transform (không đổi top/left mỗi khung hình).
            transform: 'translate3d(25vw, 40vh, 0) translate(-50%, -50%)',
            color: '#1d1f20', 
-           textShadow: '2px 10px 15px rgba(0,0,0,0.15)',
            transition: 'color 0.3s ease, opacity 0.3s ease',
            opacity: contactOpen ? 0 : 1,
         }}
@@ -74,8 +74,9 @@ export const Overlay = memo(function Overlay() {
            e.currentTarget.style.color = '#1d1f20';
         }}
       >
-        <div className="enter-mask" style={{ fontSize: 'clamp(50px, 18vw, 176px)', lineHeight: '0.8', paddingLeft: '0px', ...enterDelay(150, 1000) }}>HIÊN</div>
-        <div className="enter-mask" style={{ fontSize: 'clamp(50px, 18vw, 176px)', lineHeight: '0.8', paddingLeft: 'clamp(20px, 8vw, 80px)', ...enterDelay(150, 1000) }}>studio</div>
+        <div className="enter-mask" style={{ width: 'clamp(220px, 30vw, 440px)', ...enterDelay(150, 1000) }}>
+          <Logo className="block w-full h-auto" />
+        </div>
       </div>
 
       {/* Thanh trên luôn trong suốt: chữ nằm thẳng trên cảnh 3D, có quầng sáng mờ để vẫn đọc rõ

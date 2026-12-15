@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { useTranslation } from '../i18n';
+import { Logo } from '../components/ui/Logo';
 
 export default function NotFoundPage() {
   const { lang } = useTranslation();
@@ -50,8 +51,8 @@ export default function NotFoundPage() {
         </motion.div>
 
         {/* Footer brand */}
-        <div className="absolute bottom-8 text-stone-300 font-heading font-bold text-sm tracking-widest">
-          HIÊN studio
+        <div className="absolute bottom-8 text-stone-400">
+          <Logo variant="compact" className="h-12 w-auto" />
         </div>
       </div>
     </>

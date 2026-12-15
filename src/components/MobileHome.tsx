@@ -5,7 +5,7 @@ import { useStore } from '../store/useStore';
 import { useShallow } from 'zustand/react/shallow';
 import { getResponsiveImageProps } from '../utils/image';
 import { useEscapeKey } from '../hooks';
-import { ImageReveal, RevealHeading } from './ui/EditorialMotion';
+import { ImageReveal } from './ui/EditorialMotion';
 import { ContactModal } from './ui/ContactModal';
 import { RecoveryMessage } from './ui/RecoveryMessage';
 import { BlueprintCorners } from './ui/BlueprintCorners';
@@ -14,6 +14,7 @@ import { enterDelay } from '../utils/enter';
 import { ABOUT_FALLBACK_1, ABOUT_FALLBACK_2 } from './3d/AboutSection';
 import { projectPath } from '../utils/projectSlug';
 import { useTranslation } from '../i18n';
+import { Logo } from './ui/Logo';
 
 /**
  * MobileHome — Trang chủ 2D tối giản, phong cách editorial
@@ -81,7 +82,7 @@ export const MobileHome = memo(function MobileHome() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="mb-10"
         >
-          <RevealHeading as="h1" className="max-w-[250px] text-[52px] sm:text-[60px] leading-[1.04]">Hiên studio</RevealHeading>
+          <h1><Logo className="w-[220px] sm:w-[250px] h-auto -ml-2" /></h1>
         </motion.div>
 
         {/* Quote & Author */}
@@ -233,7 +234,7 @@ export const MobileHome = memo(function MobileHome() {
       {/* ━━━ FOOTER ━━━ */}
       <footer className="px-8 py-16 bg-ink text-paper">
         <div className="mb-12">
-          <h2 className="text-[40px] leading-[0.95]">HIÊN<br/>studio</h2>
+          <Logo className="w-[150px] h-auto" />
         </div>
         
         <div className="w-full h-[1px] bg-white/10 mb-8" />
