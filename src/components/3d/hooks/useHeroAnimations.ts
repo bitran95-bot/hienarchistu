@@ -12,6 +12,7 @@ export function useHeroAnimations() {
   const previousAbout = useRef<boolean | null>(null);
   
   const logoRef = useRef<HTMLElement | null>(null);
+  const topbarLogoRef = useRef<HTMLElement | null>(null);
   const heroDescRef = useRef<HTMLElement | null>(null);
   const progressBarRef = useRef<HTMLElement | null>(null);
   const aboutSectionRef = useRef<HTMLElement | null>(null);
@@ -45,8 +46,8 @@ export function useHeroAnimations() {
       
       const startTop = state.size.height * (isMobile ? 0.35 : 0.4);
       const startLeft = state.size.width * (isMobile ? 0.5 : 0.25);
-      const endTop = isMobile ? 40 : 60; 
-      const endLeft = isMobile ? state.size.width / 2 : 140; 
+      const endTop = isMobile ? 40 : 42;
+      const endLeft = isMobile ? state.size.width / 2 : 80; // trùng tâm logo trên thanh trên
       
       const currentTop = THREE.MathUtils.lerp(startTop, endTop, easeT);
       const currentLeft = THREE.MathUtils.lerp(startLeft, endLeft, easeT);
@@ -54,6 +55,14 @@ export function useHeroAnimations() {
       
       // Chỉ đổi transform (chạy trên compositor), không đổi top/left gây tính lại layout mỗi khung hình.
       logo.style.transform = `translate3d(${currentLeft}px, ${currentTop}px, 0) translate(-50%, -50%) scale(${scale})`;
+
+      // Chữ gần về tới góc thì đổi thành logo; cuộn ngược lên thì logo trả lại chữ.
+      if (!topbarLogoRef.current) topbarLogoRef.current = document.getElementById('topbar-logo');
+      const docked = String(t > 0.86);
+      if (topbarLogoRef.current && logo.dataset.docked !== docked) {
+        logo.dataset.docked = docked;
+        topbarLogoRef.current.dataset.docked = docked;
+      }
     }
 
     // --- Fade out Hero Description ---

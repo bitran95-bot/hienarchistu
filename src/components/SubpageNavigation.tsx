@@ -5,6 +5,7 @@ import { useTranslation } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ContactModal } from './ui/ContactModal';
 import { MobileNav } from './ui/MobileNav';
+import { Logo } from './ui/Logo';
 import { enterDelay } from '../utils/enter';
 
 export function SubpageNavigation() {
@@ -29,14 +30,11 @@ export function SubpageNavigation() {
     <>
       {/* Header - Desktop */}
       <header style={enterDelay(0, 600)} className="enter-down sticky top-0 z-50 bg-paper border-b border-line">
-        <div className="px-6 md:px-12 py-4 md:py-6 flex justify-between items-center w-full">
+        <div className="px-6 md:px-12 py-3 md:py-4 flex justify-between items-center w-full">
           {/* Logo (Left) */}
           <div className="w-full md:w-1/3 flex justify-start">
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="font-heading font-semibold uppercase tracking-[0.04em] text-ink leading-none group-hover:text-amber-700 transition-colors">
-                <span className="text-2xl">HIÊN</span>
-                <span className="text-lg ml-1">studio</span>
-              </div>
+              <Logo variant="compact" className="h-10 md:h-12 w-auto text-ink group-hover:text-amber-700 transition-colors" />
             </Link>
           </div>
           

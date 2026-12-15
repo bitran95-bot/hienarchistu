@@ -8,6 +8,7 @@ import { AboutSection } from './3d/AboutSection';
 import { useTranslation } from '../i18n';
 import { Link, useNavigate } from 'react-router-dom';
 import { enterDelay } from '../utils/enter';
+import { TopbarLogo } from './ui/TopbarLogo';
 
 export const Overlay = memo(function Overlay() {
   const isDarkMode = useStore(state => state.isDarkMode);
@@ -77,6 +78,9 @@ export const Overlay = memo(function Overlay() {
         <div className="enter-mask" style={{ fontSize: 'clamp(50px, 18vw, 176px)', lineHeight: '0.8', paddingLeft: '0px', ...enterDelay(150, 1000) }}>HIÊN</div>
         <div className="enter-mask" style={{ fontSize: 'clamp(50px, 18vw, 176px)', lineHeight: '0.8', paddingLeft: 'clamp(20px, 8vw, 80px)', ...enterDelay(150, 1000) }}>studio</div>
       </div>
+
+      {/* Khi chữ về tới góc, logo dựng lên thay chỗ */}
+      <TopbarLogo hidden={contactOpen} onClick={() => window.dispatchEvent(new CustomEvent('scroll-to-home'))} />
 
       {/* Thanh trên luôn trong suốt: chữ nằm thẳng trên cảnh 3D, có quầng sáng mờ để vẫn đọc rõ
           trên ảnh tường. Không dùng backdrop-blur: lớp làm mờ đè lên canvas WebGL phải vẽ lại mỗi khung hình. */}

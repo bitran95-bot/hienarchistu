@@ -57,3 +57,22 @@ test('Our Story navigation lands with the full introduction visible', async ({ p
   await expect.poll(() => page.locator('#about-text-2').evaluate(element =>
     Number.parseFloat(getComputedStyle(element).getPropertyValue('--about-ink'))), { timeout: 20_000 }).toBeGreaterThan(111);
 });
+
+test('HIÊN studio turns into the logo on the top bar and back again', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Mobile home has no top bar.');
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  const logo = page.getByRole('button', { name: 'Hiên Archi Studio' });
+  await expect(page.locator('#main-logo')).toHaveAttribute('style', /scale\(/);
+  await expect(page.locator('#main-logo')).toContainText('HIÊN');
+  await expect(logo).toBeHidden();
+
+  await page.getByRole('button', { name: 'Our Story' }).click();
+  await expect(logo).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#main-logo > div').first()).toHaveCSS('opacity', '0');
+
+  await logo.click();
+  await expect(logo).toBeHidden({ timeout: 20_000 });
+  await expect(page.locator('#main-logo > div').first()).toHaveCSS('opacity', '1');
+});

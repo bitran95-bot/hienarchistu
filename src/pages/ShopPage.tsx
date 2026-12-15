@@ -14,6 +14,7 @@ import { SubpageNavigation } from '../components/SubpageNavigation';
 import { BlueprintCorners, ProjectCardSkeleton } from '../components/ui';
 import { useEscapeKey } from '../hooks';
 import { enterDelay } from '../utils/enter';
+import { Logo } from '../components/ui/Logo';
 
 // ===== PRODUCT CARD =====
 function ProductCard({ product, index, onSelect }: { product: Product; index: number; onSelect: (p: Product) => void }) {
@@ -423,7 +424,7 @@ export default function ShopPage() {
         {/* FOOTER */}
         <footer className="enter-fade border-t border-stone-200/50 bg-white/50 py-12" style={enterDelay(600, 500)}>
           <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="font-heading font-bold text-stone-300 text-lg">HIÊN studio</div>
+            <Logo variant="compact" className="h-12 w-auto text-stone-400" />
             <p className="text-sm text-stone-400">{t.shop.footerCopy(new Date().getFullYear())}</p>
             <Link to="/" className="text-sm text-amber-700 hover:text-amber-800 font-medium transition-colors">
               {t.shop.backHomeFooter}

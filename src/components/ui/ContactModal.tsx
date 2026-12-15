@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from '../../i18n';
 import { useStore } from '../../store/useStore';
 import { withTimeout } from '../../utils/request';
+import { Logo } from './Logo';
 
 interface ContactModalProps {
   /** Both entry variants include the same consultation form. */
@@ -136,7 +137,7 @@ export function ContactModal({ onClose, projectName }: ContactModalProps) {
     >
       {/* Header */}
       <div className="sticky top-0 z-10 flex shrink-0 justify-between items-center bg-paper/95 p-6 md:px-12 md:py-8 w-full">
-        <div className="text-2xl md:text-3xl font-heading font-bold tracking-tighter text-ink">HIÊN studio</div>
+        <Logo variant="compact" className="h-12 md:h-14 w-auto text-ink" />
         <button
           ref={closeButtonRef}
           onClick={onClose}

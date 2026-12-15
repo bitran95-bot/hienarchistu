@@ -80,12 +80,12 @@ export default defineConfig({
         orientation: 'portrait-primary',
         icons: [
           {
-            src: 'favicon.svg',
+            src: 'app-icon.svg',
             sizes: '192x192',
             type: 'image/svg+xml'
           },
           {
-            src: 'favicon.svg',
+            src: 'app-icon.svg',
             sizes: '512x512',
             type: 'image/svg+xml'
           }
